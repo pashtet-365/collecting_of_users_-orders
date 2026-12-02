@@ -1,0 +1,10 @@
+{
+  "auto_cappuccino": ["D1", "D2", "D3", "D4"],
+  "bean_grinding": ["D5", "D6", "D7"],
+  "auto_cleaning": ["D8", "D9", "D10"],
+  "simultaneous_coffee_and_steam": ["D10", "D11", "D12"],
+  "large_water_tank": ["D13", "D14"],
+  "remote_control": ["D15", "D16"],
+  "hot_chocolate": ["D1", "D2", "D4", "D17", "D18"],
+  "auto_strength_control": ["D7", "D19", "D20"]
+}

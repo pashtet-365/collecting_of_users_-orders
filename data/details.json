@@ -1,0 +1,128 @@
+{
+  "D1": {
+    "name": "Автоматичний капучинатор",
+    "incompatible_with": [],
+    "volume": 650,
+    "price": 1800
+  },
+  "D2": {
+    "name": "Резервуар для молока",
+    "incompatible_with": [],
+    "volume": 400,
+    "price": 950
+  },
+  "D3": {
+    "name": "Форсунка подачі піни",
+    "incompatible_with": [],
+    "volume": 300,
+    "price": 500
+  },
+  "D4": {
+    "name": "Тен підігріву молока",
+    "incompatible_with": [],
+    "volume": 450,
+    "price": 1100
+  },
+  "D5": {
+    "name": "Вбудована кавомолка",
+    "incompatible_with": ["D17"],
+    "volume": 700,
+    "price": 2200
+  },
+  "D6": {
+    "name": "Бункер для кавових зерен",
+    "incompatible_with": [],
+    "volume": 800,
+    "price": 750
+  },
+  "D7": {
+    "name": "Датчик ступеня помелу та дозування",
+    "incompatible_with": [],
+    "volume": 450,
+    "price": 650
+  },
+  "D8": {
+    "name": "Модуль гідроочищення контуру",
+    "incompatible_with": ["D20"],
+    "volume": 350,
+    "price": 900
+  },
+  "D9": {
+    "name": "Клапан скидання промивної води",
+    "incompatible_with": [],
+    "volume": 250,
+    "price": 450
+  },
+  "D10": {
+    "name": "Канал промивки та дренажу",
+    "incompatible_with": [],
+    "volume": 100,
+    "price": 350
+  },
+  "D11": {
+    "name": "Додатковий насос високого тиску",
+    "incompatible_with": ["D13"],
+    "volume": 450,
+    "price": 1400
+  },
+  "D12": {
+    "name": "Паровий бойлер",
+    "incompatible_with": [],
+    "volume": 550,
+    "price": 1900
+  },
+  "D13": {
+    "name": "Збільшений резервуар для води",
+    "incompatible_with": ["D11"],
+    "volume": 1400,
+    "price": 1200
+  },
+  "D14": {
+    "name": "Адаптер кріплення великого бака",
+    "incompatible_with": [],
+    "volume": 450,
+    "price": 400
+  },
+  "D15": {
+    "name": "Wi-Fi / Bluetooth модуль",
+    "incompatible_with": [],
+    "volume": 100,
+    "price": 850
+  },
+  "D16": {
+    "name": "Контролер віддаленого керування",
+    "incompatible_with": [],
+    "volume": 50,
+    "price": 600
+  },
+  "D17": {
+    "name": "Диспенсер сухого шоколаду",
+    "incompatible_with": ["D5"],
+    "volume": 600,
+    "price": 1300
+  },
+  "D18": {
+    "name": "Міксер змішування шоколаду",
+    "incompatible_with": [],
+    "volume": 400,
+    "price": 800
+  },
+  "D19": {
+    "name": "Електронний регулятор тиску екстракції",
+    "incompatible_with": [],
+    "volume": 200,
+    "price": 950
+  },
+  "D20": {
+    "name": "Бічний блок регулювання дози води",
+    "incompatible_with": ["D8"],
+    "volume": 300,
+    "price": 700
+  },
+  "D21": {
+    "name": "Посилений модуль живлення",
+    "incompatible_with": [],
+    "volume": 100,
+    "price": 1150
+  }
+}
