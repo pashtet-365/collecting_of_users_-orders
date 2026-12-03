@@ -53,18 +53,15 @@ def explain_failure(
     >>> res["volume_excess"]
     0
     """
-    # Якщо словники не передали — завантажуємо їх із JSON (функція Учасника 1)
     if functions_data is None or details_data is None:
         functions_data, details_data = load_catalog()
 
-    # Збираємо всі потрібні деталі без повторів.
     components = []
     for func in selected_functions:
         for detail in functions_data[func]:
             if detail not in components:
                 components.append(detail)
 
-    # Шукаємо пари несумісних деталей, які обидві є в замовленні
     conflicting_components = []
     for detail in components:
         for other in details_data[detail]["incompatible_with"]:
@@ -76,7 +73,6 @@ def explain_failure(
                 if pair not in conflicting_components:
                     conflicting_components.append(pair)
 
-    # Для кожної пари деталей шукаємо, які функції їх потребують
     conflicting_functions = []
     for pair in conflicting_components:
         first_detail = pair[0]
@@ -92,7 +88,6 @@ def explain_failure(
                 if func_pair not in conflicting_functions and reversed_pair not in conflicting_functions:
                     conflicting_functions.append(func_pair)
 
-    # Рахуємо сумарний об'єм і перевищення
     total_volume = 0
     for detail in components:
         total_volume += details_data[detail]["volume"]
