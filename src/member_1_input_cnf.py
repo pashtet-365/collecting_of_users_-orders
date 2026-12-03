@@ -172,7 +172,7 @@ def choice():
 
 
 if __name__ == "__main__":
-    file_dict = load_catalog("../data/func.json", "../data/details.json")
+    file_dict = load_catalog("../data/func.json", "../data/details.json")2
     # import doctest
     # doctest.testmod(verbose=True)
     MAX_VOLUME = 5000
