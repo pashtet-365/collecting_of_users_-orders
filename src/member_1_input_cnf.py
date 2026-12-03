@@ -37,17 +37,21 @@ def load_catalog(
         tuple[dict[str, list[str]], dict[str, dict[str, Any]]]:
             кортеж (functions_data, details_data).
     """
-    ...
+    with open(func_path, "r", encoding="utf-8") as f:
+        functions_data = json.load(f)
+
+    with open(details_path, "r", encoding="utf-8") as f:
+        details_data = json.load(f)
+
+    return functions_data, details_data
 
 
 def parse_user_selection(
     functions_data: dict[str, list[str]],
     raw_input: str | None = None,
-    silent: bool = False,
 ) -> list[str]:
     """
-    Виводить вітальне меню з пронумерованими ключами функцій із `functions_data`
-    та приймає вибір користувача.
+    Приймає вибір користувача за номерами ключів функцій із `functions_data`.
 
     Логіка обробки помилок:
     - Якщо `raw_input is None` (інтерактивний режим у консолі), функція працює в циклі `while True`:
@@ -59,7 +63,6 @@ def parse_user_selection(
     Вхідні дані:
         functions_data (dict[str, list[str]]): словник функцій, завантажений з `data/func.json`.
         raw_input (str | None): рядок номерів через пробіл (якщо None — зчитується через input()).
-        silent (bool): якщо True, не виводить меню в консоль (для автоматичних тестів).
 
     Вихідні дані:
         list[str]: список унікальних ключів вибраних функцій (наприклад, ['auto_cappuccino']).
@@ -68,16 +71,40 @@ def parse_user_selection(
         ValueError: викидається лише якщо передано некоректний рядок у параметр `raw_input`.
 
     >>> funcs = {"auto_cappuccino": ["D1"], "bean_grinding": ["D5"], "remote_control": ["D15"]}
-    >>> parse_user_selection(funcs, raw_input="1 3 1", silent=True)
+    >>> parse_user_selection(funcs, raw_input="1 3 1")
     ['auto_cappuccino', 'remote_control']
-    >>> parse_user_selection(funcs, raw_input="", silent=True)
+    >>> parse_user_selection(funcs, raw_input="")
     []
-    >>> parse_user_selection(funcs, raw_input="99", silent=True)
+    >>> parse_user_selection(funcs, raw_input="99")
     Traceback (most recent call last):
         ...
     ValueError: Номер функції 99 поза допустимим діапазоном 1..3.
     """
-    ...
+    le = list(functions_data.keys())
+    len_ = len(le)
+
+    while True:
+        if raw_input is None:
+            text = input("Введіть номери через пробіл: ")
+        else:
+            text = raw_input
+
+        try:
+            result = []
+            for el in text.split():
+                if not el.isdigit():
+                    raise ValueError(f"Некоректний ввід '{el}': введіть номери через пробіл.")
+                el = int(el)
+                if not 1 <= el <= len_:
+                    raise ValueError(f"Номер функції {el} поза допустимим діапазоном 1..{len_}.")
+                if le[el - 1] not in result:
+                    result.append(le[el - 1])
+            return result
+
+        except ValueError as error:
+            if raw_input is not None:
+                raise          # тест: передаємо помилку далі
+            print(error)       # людина: показуємо помилку й питаємо знову
 
 
 def get_required_components(
@@ -129,8 +156,71 @@ def build_2cnf_formula(
     """
     ...
 
+def choice():
+    while True:
+        user = input("Ваш вибір: ")
+        user = user.strip()
+        if not isinstance(user, int) and int(user) not in [0, 1, 2]:
+            print('Натисніть 1 або 2 або 0 залежно віж вашого вибору')
+        else:
+            return user
 
 if __name__ == "__main__":
-    import doctest
+    file_dict = load_catalog("data/func.json", "data/details.json")
+    # import doctest
+    # doctest.testmod(verbose=True)
+    MAX_VOLUME = 5000
+    print("● ● ●  COFFEE / TERMINAL")
+    print("─" * 44)
+    print("COFFEE MACHINE CONFIGURATOR")
+    print("1. Створити замовлення")
+    print("2. Переглянути моделі кавомашин")
+    print("0. Вихід")
+    user_choice = int(choice())
+    if user_choice == 2:
 
-    doctest.testmod(verbose=True)
+        print("Модель: Coffee Basic")
+        print("Тип: напівавтоматична ріжкова кавомашина")
+        print("Габарити: 30 × 20 × 30 см (загальний об’єм 18 000 см³)")
+        print("Резервуар води: 1 л | Піддон: 300 мл")
+        print("Базові функції: еспресо, гаряча вода, ручне спінювання молока,")
+        print("                контроль температури та рівня води, ручне промивання")
+        print(f"Вільний об’єм для додаткових деталей: {MAX_VOLUME} см³")
+        print("─" * 44)
+
+        print("1. Створити замовлення")
+        print("2. Переглянути несумісні функції")
+        print("0. Повернутися до головного меню")
+        user_choice = int(choice())
+        if user_choice == 2:
+            print("""НЕСУМІСНІ ФУНКЦІЇ
+────────────────────────────────────────────
+F2 / F7: Перемелювання зерен / Гарячий шоколад
+   Причина: D5 (Вбудована кавомолка) і D17 (Диспенсер сухого шоколаду)
+   займають один верхній відсік
+
+F3 / F8: Автоматичне очищення / Автоматичне регулювання міцності
+   Причина: D8 (Модуль гідроочищення контуру) і D20 (Бічний блок регулювання дози води)
+   займають один бічний відсік
+
+F4 / F5: Одночасне приготування кави та пари / Збільшення резервуара води
+   Причина: D11 (Додатковий насос високого тиску) і D13 (Збільшений резервуар для води)
+   займають один задній відсік
+────────────────────────────────────────────""")
+            while True:
+                user_choice = input("Натисніть 1, щоб оформити замовлення, або 0 для виходу")
+                if user_choice == 1:
+                    break
+    if user_choice == 1:
+        print("""●  ●  ●     COFFEE / TERMINAL
+────────────────────────────────────────────
+1. Автоматичне капучино
+2. Перемелювання зерен
+3. Автоматичне очищення
+4. Одночасне приготування кави та пари
+5. Збільшення резервуара води
+6. Дистанційне керування
+7. Гарячий шоколад
+8. Автоматичне регулювання міцності""")
+        user_function = input('Введіть номери через пробіл: ')
+        
