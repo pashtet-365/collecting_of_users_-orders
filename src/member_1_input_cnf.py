@@ -93,18 +93,22 @@ def parse_user_selection(
             result = []
             for el in text.split():
                 if not el.isdigit():
-                    raise ValueError(f"Некоректний ввід '{el}': введіть номери через пробіл.")
+                    raise ValueError(
+                        f"Некоректний ввід '{el}': введіть номери через пробіл."
+                    )
                 el = int(el)
                 if not 1 <= el <= len_:
-                    raise ValueError(f"Номер функції {el} поза допустимим діапазоном 1..{len_}.")
+                    raise ValueError(
+                        f"Номер функції {el} поза допустимим діапазоном 1..{len_}."
+                    )
                 if le[el - 1] not in result:
                     result.append(le[el - 1])
             return result
 
         except ValueError as error:
             if raw_input is not None:
-                raise          # тест: передаємо помилку далі
-            print(error)       # людина: показуємо помилку й питаємо знову
+                raise  # тест: передаємо помилку далі
+            print(error)  # людина: показуємо помилку й питаємо знову
 
 
 def get_required_components(
@@ -156,17 +160,19 @@ def build_2cnf_formula(
     """
     ...
 
+
 def choice():
     while True:
         user = input("Ваш вибір: ")
         user = user.strip()
         if not isinstance(user, int) and int(user) not in [0, 1, 2]:
-            print('Натисніть 1 або 2 або 0 залежно віж вашого вибору')
+            print("Натисніть 1 або 2 або 0 залежно віж вашого вибору")
         else:
             return user
 
+
 if __name__ == "__main__":
-    file_dict = load_catalog("data/func.json", "data/details.json")
+    file_dict = load_catalog("../data/func.json", "../data/details.json")
     # import doctest
     # doctest.testmod(verbose=True)
     MAX_VOLUME = 5000
@@ -208,7 +214,9 @@ F4 / F5: Одночасне приготування кави та пари / З
    займають один задній відсік
 ────────────────────────────────────────────""")
             while True:
-                user_choice = input("Натисніть 1, щоб оформити замовлення, або 0 для виходу")
+                user_choice = input(
+                    "Натисніть 1, щоб оформити замовлення, або 0 для виходу"
+                )
                 if user_choice == 1:
                     break
     if user_choice == 1:
@@ -222,5 +230,4 @@ F4 / F5: Одночасне приготування кави та пари / З
 6. Дистанційне керування
 7. Гарячий шоколад
 8. Автоматичне регулювання міцності""")
-        user_function = input('Введіть номери через пробіл: ')
-        
+        user_function = input("Введіть номери через пробіл: ")
