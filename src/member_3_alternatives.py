@@ -53,8 +53,60 @@ def explain_failure(
     >>> res["volume_excess"]
     0
     """
-    ...
+    # Якщо словники не передали — завантажуємо їх із JSON (функція Учасника 1)
+    if functions_data is None or details_data is None:
+        functions_data, details_data = load_catalog()
 
+    # Збираємо всі потрібні деталі без повторів.
+    components = []
+    for func in selected_functions:
+        for detail in functions_data[func]:
+            if detail not in components:
+                components.append(detail)
+
+    # Шукаємо пари несумісних деталей, які обидві є в замовленні
+    conflicting_components = []
+    for detail in components:
+        for other in details_data[detail]["incompatible_with"]:
+            if other in components:
+                if int(detail[1:]) < int(other[1:]):
+                    pair = (detail, other)
+                else:
+                    pair = (other, detail)
+                if pair not in conflicting_components:
+                    conflicting_components.append(pair)
+
+    # Для кожної пари деталей шукаємо, які функції їх потребують
+    conflicting_functions = []
+    for pair in conflicting_components:
+        first_detail = pair[0]
+        second_detail = pair[1]
+        for func_1 in selected_functions:
+            if first_detail not in functions_data[func_1]:
+                continue
+            for func_2 in selected_functions:
+                if second_detail not in functions_data[func_2]:
+                    continue
+                func_pair = (func_1, func_2)
+                reversed_pair = (func_2, func_1)
+                if func_pair not in conflicting_functions and reversed_pair not in conflicting_functions:
+                    conflicting_functions.append(func_pair)
+
+    # Рахуємо сумарний об'єм і перевищення
+    total_volume = 0
+    for detail in components:
+        total_volume += details_data[detail]["volume"]
+
+    volume_excess = total_volume - max_volume
+    if volume_excess < 0:
+        volume_excess = 0
+
+    return {
+        "conflicting_components": conflicting_components,
+        "conflicting_functions": conflicting_functions,
+        "total_volume": total_volume,
+        "volume_excess": volume_excess,
+    }
 
 def find_valid_alternatives(
     selected_functions: list[str],
