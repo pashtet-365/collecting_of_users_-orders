@@ -12,6 +12,11 @@
 
 from typing import Any
 
+# import matplotlib.patches as mpatches
+# import matplotlib.pyplot as plt
+# import networkx as nx
+# from matplotlib.lines import Line2D
+
 from member_1_input_cnf import get_required_components, load_catalog
 
 
