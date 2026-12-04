@@ -1,10 +1,63 @@
 {
-  "auto_cappuccino": ["D1", "D2", "D3", "D4"],
-  "bean_grinding": ["D5", "D6", "D7"],
-  "auto_cleaning": ["D8", "D9", "D10"],
-  "simultaneous_coffee_and_steam": ["D10", "D11", "D12"],
-  "large_water_tank": ["D13", "D14"],
-  "remote_control": ["D15", "D16"],
-  "hot_chocolate": ["D1", "D2", "D4", "D17", "D18"],
-  "auto_strength_control": ["D7", "D19", "D20"]
+  "models": {
+    "Coffee Mini": {
+      "dimensions": "27 × 20 × 30 см",
+      "base_volume": 16200,
+      "free_volume": 3200,
+      "max_functions": 2,
+      "available_functions": ["F1", "F2", "F3", "F8"]
+    },
+    "Coffee Basic": {
+      "dimensions": "31 × 20 × 30 см",
+      "base_volume": 18600,
+      "free_volume": 5600,
+      "max_functions": 5,
+      "available_functions": ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8"]
+    },
+    "Coffee Max": {
+      "dimensions": "38 × 20 × 30 см",
+      "base_volume": 22800,
+      "free_volume": 9800,
+      "max_functions": 6,
+      "available_functions": ["F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9"]
+    }
+  },
+  "functions": {
+    "F1": {
+      "name": "Автоматичне капучино",
+      "details": ["D1", "D3"]
+    },
+    "F2": {
+      "name": "Перемелювання зерен",
+      "details": ["D6"]
+    },
+    "F3": {
+      "name": "Автоматичне очищення",
+      "details": ["D8"]
+    },
+    "F4": {
+      "name": "Кава та пара одночасно",
+      "details": ["D11"]
+    },
+    "F5": {
+      "name": "Збільшення запасу води",
+      "details": ["D13"]
+    },
+    "F6": {
+      "name": "Дистанційне керування",
+      "details": ["D15"]
+    },
+    "F7": {
+      "name": "Гарячий шоколад",
+      "details": ["D18"]
+    },
+    "F8": {
+      "name": "Регулювання міцності",
+      "details": ["D19"]
+    },
+    "F9": {
+      "name": "Холодні напої з льодом",
+      "details": ["D23"]
+    }
+  }
 }

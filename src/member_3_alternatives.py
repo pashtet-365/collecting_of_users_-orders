@@ -4,11 +4,11 @@
 Завдання:
 1. Використовувати `load_catalog` та `get_required_components` з `member_1_input_cnf`.
 2. Якщо Учасник 2 повернув (False, cnf_clauses), визначити ВСІ причини неможливості замовлення:
-   - які пари деталей та функцій конфліктують між собою (за полем 'incompatible_with' у `data/details.json`);
-   - чи є перевищення ліміту об'єму (5000 см³) і на скільки см³.
+   - які пари деталей та функцій конфліктують між собою (за полем 'incompatible_with' у `data/details.json`,
+     включно з непрямими залежностями деталей із `requires`);
+   - чи є перевищення ліміту вільного об'єму обраної моделі і на скільки см³.
 3. За допомогою алгоритму Backtracking знайти всі максимальні за включенням допустимі
-   підмножини функцій із запиту користувача (перевіряючи конфлікти та об'єм <= 5000 см³
-   напряму за словниками `functions_data` та `details_data`).
+   підмножини функцій із запиту користувача.
 4. Вивести пояснення причин, запропонувати пронумеровані альтернативи та повернути вибір клієнта.
 """
 
@@ -19,48 +19,32 @@ from member_1_input_cnf import get_required_components, load_catalog
 
 def explain_failure(
     selected_functions: list[str],
-    functions_data: dict[str, list[str]] | None = None,
-    details_data: dict[str, dict[str, Any]] | None = None,
-    max_volume: int = 5000,
+    functions_data: dict[str, list[str]],
+    details_data: dict[str, dict[str, Any]],
+    max_volume: int,
 ) -> dict[str, Any]:
     """
-    Знаходить усі конфліктні пари деталей/функцій та перевіряє перевищення об'єму
-    (обидві перевірки виконуються одночасно, навіть якщо вже є конфлікт).
+    Знаходить усі конфліктні пари деталей/функцій (з урахуванням залежностей `requires`)
+    та перевіряє перевищення вільного об'єму обраної моделі.
 
-    Вхідні дані:
-        selected_functions (list[str]): функції, які обрав користувач.
-        functions_data (dict[str, list[str]] | None): словник функцій із `data/func.json` (через `load_catalog`).
-        details_data (dict[str, dict[str, Any]] | None): каталог деталей із `data/details.json` (через `load_catalog`).
-        max_volume (int): ліміт об'єму в см³ (5000).
-
-    Вихідні дані:
-        dict[str, Any]: словник із ключами:
-            - 'conflicting_components': list[tuple[str, str]]
-            - 'conflicting_functions': list[tuple[str, str]]
-            - 'total_volume': int
-            - 'volume_excess': int (0, якщо об'єм у межах норми)
-
-    >>> funcs = {"auto_cappuccino": ["D11"], "large_water_tank": ["D13"]}
+    >>> funcs = {"F4": ["D11"], "F5": ["D13"]}
     >>> details = {
-    ...     "D11": {"volume": 450, "incompatible_with": ["D13"]},
-    ...     "D13": {"volume": 1400, "incompatible_with": ["D11"]},
+    ...     "D10": {"volume": 100, "requires": [], "incompatible_with": []},
+    ...     "D11": {"volume": 700, "requires": ["D10"], "incompatible_with": ["D13"]},
+    ...     "D13": {"volume": 1650, "requires": ["D10"], "incompatible_with": ["D11"]},
     ... }
-    >>> res = explain_failure(["auto_cappuccino", "large_water_tank"], funcs, details)
+    >>> res = explain_failure(["F4", "F5"], funcs, details, max_volume=5600)
     >>> res["conflicting_components"]
     [('D11', 'D13')]
     >>> res["conflicting_functions"]
-    [('auto_cappuccino', 'large_water_tank')]
+    [('F4', 'F5')]
     >>> res["volume_excess"]
     0
     """
-    if functions_data is None or details_data is None:
-        functions_data, details_data = load_catalog()
-
-    components = []
-    for func in selected_functions:
-        for detail in functions_data[func]:
-            if detail not in components:
-                components.append(detail)
+    components = sorted(
+        get_required_components(selected_functions, functions_data, details_data),
+        key=lambda item: int(item[1:]),
+    )
 
     conflicting_components = []
     for detail in components:
@@ -73,19 +57,27 @@ def explain_failure(
                 if pair not in conflicting_components:
                     conflicting_components.append(pair)
 
+    func_components = {
+        func: get_required_components([func], functions_data, details_data)
+        for func in selected_functions
+    }
+
     conflicting_functions = []
     for pair in conflicting_components:
         first_detail = pair[0]
         second_detail = pair[1]
         for func_1 in selected_functions:
-            if first_detail not in functions_data[func_1]:
+            if first_detail not in func_components[func_1]:
                 continue
             for func_2 in selected_functions:
-                if second_detail not in functions_data[func_2]:
+                if func_1 == func_2 or second_detail not in func_components[func_2]:
                     continue
                 func_pair = (func_1, func_2)
                 reversed_pair = (func_2, func_1)
-                if func_pair not in conflicting_functions and reversed_pair not in conflicting_functions:
+                if (
+                    func_pair not in conflicting_functions
+                    and reversed_pair not in conflicting_functions
+                ):
                     conflicting_functions.append(func_pair)
 
     total_volume = 0
@@ -103,63 +95,30 @@ def explain_failure(
         "volume_excess": volume_excess,
     }
 
+
 def find_valid_alternatives(
     selected_functions: list[str],
-    functions_data: dict[str, list[str]] | None = None,
-    details_data: dict[str, dict[str, Any]] | None = None,
-    max_volume: int = 5000,
+    functions_data: dict[str, list[str]],
+    details_data: dict[str, dict[str, Any]],
+    max_volume: int,
 ) -> list[list[str]]:
     """
     За допомогою алгоритму Backtracking знаходить усі максимальні допустимі
-    підмножини функцій із початкового запиту користувача.
-    Сумісність та об'єм кожної підмножини перевіряються напряму за `details_data`.
-
-    Вхідні дані:
-        selected_functions (list[str]): початковий список функцій від користувача.
-        functions_data (dict[str, list[str]] | None): словник функцій із `data/func.json`.
-        details_data (dict[str, dict[str, Any]] | None): каталог деталей із `data/details.json`.
-        max_volume (int): ліміт об'єму в см³ (5000).
-
-    Вихідні дані:
-        list[list[str]]: список максимальних допустимих комбінацій функцій,
-            відсортований за кількістю функцій та сумарним об'ємом за спаданням.
-
-    >>> funcs = {
-    ...     "auto_cappuccino": ["D11"],
-    ...     "large_water_tank": ["D13"],
-    ...     "remote_control": ["D15"],
-    ... }
-    >>> details = {
-    ...     "D11": {"volume": 450, "incompatible_with": ["D13"]},
-    ...     "D13": {"volume": 1400, "incompatible_with": ["D11"]},
-    ...     "D15": {"volume": 100, "incompatible_with": []},
-    ... }
-    >>> sorted(find_valid_alternatives(["auto_cappuccino", "large_water_tank", "remote_control"], funcs, details))
-    [['auto_cappuccino', 'remote_control'], ['large_water_tank', 'remote_control']]
+    підмножини функцій із початкового запиту користувача з урахуванням `requires`.
     """
     ...
 
 
 def choose_alternative_cli(
     selected_functions: list[str],
-    functions_data: dict[str, list[str]] | None = None,
-    details_data: dict[str, dict[str, Any]] | None = None,
-    max_volume: int = 5000,
-    raw_choice: str | None = None,
+    functions_data: dict[str, list[str]],
+    details_data: dict[str, dict[str, Any]],
+    max_volume: int,
+    raw_choice: str,
 ) -> list[str]:
     """
     Виводить причини відхилення замовлення, показує допустимі альтернативи
     та повертає обраний користувачем варіант (у циклі повторює запит при помилці вводу).
-
-    Вхідні дані:
-        selected_functions (list[str]): початковий запит користувача.
-        functions_data (dict[str, list[str]] | None): словник функцій із `data/func.json`.
-        details_data (dict[str, dict[str, Any]] | None): каталог деталей із `data/details.json`.
-        max_volume (int): максимальний об'єм у см³ (5000).
-        raw_choice (str | None): номер вибраної альтернативи ('1', '2', ... або '0' для скасування).
-
-    Вихідні дані:
-        list[str]: затверджений альтернативний список функцій (або [] при скасуванні).
     """
     ...
 

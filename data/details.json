@@ -1,128 +1,198 @@
 {
   "D1": {
-    "name": "Автоматичний капучинатор",
-    "incompatible_with": [],
-    "volume": 650,
-    "price": 1800
+    "name": "Резервуар молока",
+    "volume": 900,
+    "price": 1200,
+    "requires": ["D2", "D4", "D25"],
+    "incompatible_with": []
   },
   "D2": {
-    "name": "Резервуар для молока",
-    "incompatible_with": [],
-    "volume": 400,
-    "price": 950
+    "name": "Молочна помпа",
+    "volume": 300,
+    "price": 850,
+    "requires": [],
+    "incompatible_with": []
   },
   "D3": {
-    "name": "Форсунка подачі піни",
-    "incompatible_with": [],
-    "volume": 300,
-    "price": 500
+    "name": "Автоматичний спінювач",
+    "volume": 250,
+    "price": 750,
+    "requires": ["D12"],
+    "incompatible_with": []
   },
   "D4": {
-    "name": "Тен підігріву молока",
-    "incompatible_with": [],
-    "volume": 450,
-    "price": 1100
+    "name": "Молочні трубки",
+    "volume": 100,
+    "price": 250,
+    "requires": [],
+    "incompatible_with": []
   },
   "D5": {
-    "name": "Вбудована кавомолка",
-    "incompatible_with": ["D17"],
-    "volume": 700,
-    "price": 2200
+    "name": "Резервуар зерен",
+    "volume": 800,
+    "price": 600,
+    "requires": [],
+    "incompatible_with": ["D17"]
   },
   "D6": {
-    "name": "Бункер для кавових зерен",
-    "incompatible_with": [],
-    "volume": 800,
-    "price": 750
+    "name": "Кавомолка",
+    "volume": 900,
+    "price": 1800,
+    "requires": ["D5", "D7"],
+    "incompatible_with": ["D19"]
   },
   "D7": {
-    "name": "Датчик ступеня помелу та дозування",
-    "incompatible_with": [],
-    "volume": 450,
-    "price": 650
+    "name": "Дозатор кави",
+    "volume": 250,
+    "price": 500,
+    "requires": ["D24"],
+    "incompatible_with": []
   },
   "D8": {
-    "name": "Модуль гідроочищення контуру",
-    "incompatible_with": ["D20"],
-    "volume": 350,
-    "price": 900
+    "name": "Резервуар мийного засобу",
+    "volume": 400,
+    "price": 450,
+    "requires": ["D9", "D10"],
+    "incompatible_with": ["D20"]
   },
   "D9": {
-    "name": "Клапан скидання промивної води",
-    "incompatible_with": [],
-    "volume": 250,
-    "price": 450
+    "name": "Дозувальна помпа",
+    "volume": 200,
+    "price": 650,
+    "requires": [],
+    "incompatible_with": []
   },
   "D10": {
-    "name": "Канал промивки та дренажу",
-    "incompatible_with": [],
+    "name": "Розподільний клапан",
     "volume": 100,
-    "price": 350
+    "price": 400,
+    "requires": [],
+    "incompatible_with": []
   },
   "D11": {
-    "name": "Додатковий насос високого тиску",
-    "incompatible_with": ["D13"],
-    "volume": 450,
-    "price": 1400
+    "name": "Другий нагрівальний блок",
+    "volume": 700,
+    "price": 1600,
+    "requires": ["D10", "D12", "D21"],
+    "incompatible_with": ["D13", "D23"]
   },
   "D12": {
-    "name": "Паровий бойлер",
-    "incompatible_with": [],
-    "volume": 550,
-    "price": 1900
+    "name": "Додатковий паропровід",
+    "volume": 150,
+    "price": 350,
+    "requires": ["D26"],
+    "incompatible_with": []
   },
   "D13": {
-    "name": "Збільшений резервуар для води",
-    "incompatible_with": ["D11"],
-    "volume": 1400,
-    "price": 1200
+    "name": "Розширення резервуара води",
+    "volume": 1650,
+    "price": 700,
+    "requires": ["D10", "D14"],
+    "incompatible_with": ["D11"]
   },
   "D14": {
-    "name": "Адаптер кріплення великого бака",
-    "incompatible_with": [],
-    "volume": 450,
-    "price": 400
+    "name": "Фільтр води",
+    "volume": 200,
+    "price": 300,
+    "requires": [],
+    "incompatible_with": []
   },
   "D15": {
-    "name": "Wi-Fi / Bluetooth модуль",
-    "incompatible_with": [],
+    "name": "Wi-Fi модуль",
     "volume": 100,
-    "price": 850
+    "price": 850,
+    "requires": ["D16"],
+    "incompatible_with": []
   },
   "D16": {
-    "name": "Контролер віддаленого керування",
-    "incompatible_with": [],
+    "name": "Модуль пам'яті",
     "volume": 50,
-    "price": 600
+    "price": 550,
+    "requires": [],
+    "incompatible_with": []
   },
   "D17": {
-    "name": "Диспенсер сухого шоколаду",
-    "incompatible_with": ["D5"],
-    "volume": 600,
-    "price": 1300
+    "name": "Резервуар какао",
+    "volume": 500,
+    "price": 650,
+    "requires": ["D28"],
+    "incompatible_with": ["D5"]
   },
   "D18": {
-    "name": "Міксер змішування шоколаду",
-    "incompatible_with": [],
-    "volume": 400,
-    "price": 800
+    "name": "Змішувач",
+    "volume": 350,
+    "price": 900,
+    "requires": ["D1", "D17"],
+    "incompatible_with": []
   },
   "D19": {
-    "name": "Електронний регулятор тиску екстракції",
-    "incompatible_with": [],
-    "volume": 200,
-    "price": 950
+    "name": "Датчик маси кави",
+    "volume": 100,
+    "price": 700,
+    "requires": ["D7", "D16", "D20"],
+    "incompatible_with": ["D6"]
   },
   "D20": {
-    "name": "Бічний блок регулювання дози води",
-    "incompatible_with": ["D8"],
-    "volume": 300,
-    "price": 700
+    "name": "Резервуар меленої кави",
+    "volume": 400,
+    "price": 450,
+    "requires": [],
+    "incompatible_with": ["D8"]
   },
   "D21": {
     "name": "Посилений модуль живлення",
-    "incompatible_with": [],
     "volume": 100,
-    "price": 1150
+    "price": 600,
+    "requires": [],
+    "incompatible_with": []
+  },
+  "D22": {
+    "name": "Резервуар для льоду",
+    "volume": 1200,
+    "price": 1100,
+    "requires": ["D14", "D27"],
+    "incompatible_with": []
+  },
+  "D23": {
+    "name": "Охолоджувальний модуль",
+    "volume": 600,
+    "price": 1900,
+    "requires": ["D21", "D22"],
+    "incompatible_with": ["D11"]
+  },
+  "D24": {
+    "name": "Кроковий двигун дозатора",
+    "volume": 150,
+    "price": 550,
+    "requires": [],
+    "incompatible_with": []
+  },
+  "D25": {
+    "name": "Охолоджувач молока",
+    "volume": 300,
+    "price": 950,
+    "requires": [],
+    "incompatible_with": []
+  },
+  "D26": {
+    "name": "Запобіжний клапан тиску",
+    "volume": 50,
+    "price": 200,
+    "requires": [],
+    "incompatible_with": []
+  },
+  "D27": {
+    "name": "Дозатор льоду",
+    "volume": 250,
+    "price": 750,
+    "requires": [],
+    "incompatible_with": ["D28"]
+  },
+  "D28": {
+    "name": "Шнековий дозатор какао",
+    "volume": 200,
+    "price": 650,
+    "requires": [],
+    "incompatible_with": ["D27"]
   }
 }

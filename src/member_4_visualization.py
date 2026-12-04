@@ -22,20 +22,19 @@ from member_1_input_cnf import get_required_components, load_catalog
 
 def build_final_summary(
     final_functions: list[str],
-    functions_data: dict[str, list[str]] | None = None,
-    details_data: dict[str, dict[str, Any]] | None = None,
-    max_volume: int = 5000,
+    functions_data: dict[str, list[str]],
+    details_data: dict[str, dict[str, Any]],
+    max_volume: int,
 ) -> dict[str, Any]:
     """
-    Формує підсумкову специфікацію замовлення: реалізовані функції, встановлені деталі,
-    зайнятий та вільний об'єм, сумарну ціну.
-    Якщо словники баз не передано явно, завантажує їх через `load_catalog()`.
+    Формує підсумкову специфікацію замовлення: реалізовані функції, усі встановлені деталі
+    (з урахуванням `requires`), зайнятий та залишковий вільний об'єм, сумарну ціну.
 
     Вхідні дані:
         final_functions (list[str]): фінальний список ключів функцій.
-        functions_data (dict[str, list[str]] | None): словник функцій із `data/func.json`.
-        details_data (dict[str, dict[str, Any]] | None): каталог деталей із `data/details.json`.
-        max_volume (int): ліміт об'єму корпусу в см³ (5000).
+        functions_data (dict[str, list[str]]): словник функцій обраної моделі `{код: [прямі_деталі]}`.
+        details_data (dict[str, dict[str, Any]]): каталог деталей із `data/details.json`.
+        max_volume (int): вільний об'єм обраної моделі в см³ (3200 / 5600 / 9800).
 
     Вихідні дані:
         dict[str, Any]: словник із ключами:
@@ -45,30 +44,32 @@ def build_final_summary(
             - 'remaining_volume': int
             - 'total_price': int
 
-    >>> funcs = {"remote_control": ["D15", "D16"]}
+    >>> funcs = {"F6": ["D15"]}
     >>> details = {
-    ...     "D15": {"name": "Wi-Fi", "volume": 100, "price": 850},
-    ...     "D16": {"name": "Контролер", "volume": 50, "price": 600},
+    ...     "D15": {"name": "Wi-Fi модуль", "volume": 100, "price": 850, "requires": ["D16"]},
+    ...     "D16": {"name": "Модуль пам'яті", "volume": 50, "price": 550, "requires": []},
     ... }
-    >>> summary = build_final_summary(["remote_control"], funcs, details)
+    >>> summary = build_final_summary(["F6"], funcs, details, max_volume=5600)
     >>> summary["components"]
     ['D15', 'D16']
     >>> (summary["total_volume"], summary["remaining_volume"], summary["total_price"])
-    (150, 4850, 1450)
+    (150, 5450, 1400)
     """
     ...
 
 
 def print_final_summary(
     summary: dict[str, Any],
-    details_data: dict[str, dict[str, Any]] | None = None,
+    details_data: dict[str, dict[str, Any]],
+    func_catalog: dict[str, Any],
 ) -> None:
     """
     Виводить у консоль підсумковий звіт по зібраній кавомашині.
 
     Вхідні дані:
         summary (dict[str, Any]): словник результату від `build_final_summary`.
-        details_data (dict[str, dict[str, Any]] | None): каталог деталей із `data/details.json`.
+        details_data (dict[str, dict[str, Any]]): каталог деталей із `data/details.json`.
+        func_catalog (dict[str, Any] | None): повний словник із `data/func.json` для виводу назв функцій.
     """
     ...
 
@@ -83,27 +84,31 @@ def visualize_order_graph(
     """
     Будує орієнтований граф функцій і деталей (NetworkX) та відображає його (Matplotlib):
     - зелені вершини: вибрані та реалізовані функції;
-    - сині вершини: встановлені деталі;
+    - сині вершини: встановлені деталі (прямі та підтягнуті через `requires`);
     - світло-сірі вершини: неактивні функції та деталі;
-    - червоні пунктирні ребра: несумісність між деталями.
+    - суцільні ребра: зв'язки `функція -> деталь` та `деталь -> необхідна деталь (requires)`;
+    - червоні пунктирні ребра: несумісність між деталями (`incompatible_with`).
 
     Вхідні дані:
         final_functions (list[str]): реалізовані функції замовлення.
-        functions_data (dict[str, list[str]] | None): словник усіх функцій із `data/func.json`.
-        details_data (dict[str, dict[str, Any]] | None): каталог усіх деталей із `data/details.json`.
+        functions_data (dict[str, list[str]]): словник функцій обраної моделі.
+        details_data (dict[str, dict[str, Any]]): каталог усіх деталей із `data/details.json`.
         save_path (str | None): шлях для збереження зображення графа (за бажанням).
         show (bool): чи відкривати інтерактивне вікно Matplotlib.
 
     Вихідні дані:
         networkx.DiGraph: побудований граф функцій та деталей.
 
-    >>> funcs = {"remote_control": ["D15"]}
-    >>> details = {"D15": {"name": "Wi-Fi", "volume": 100, "price": 850, "incompatible_with": []}}
-    >>> g = visualize_order_graph(["remote_control"], funcs, details, show=False)
+    >>> funcs = {"F6": ["D15"]}
+    >>> details = {
+    ...     "D15": {"name": "Wi-Fi", "volume": 100, "price": 850, "requires": ["D16"], "incompatible_with": []},
+    ...     "D16": {"name": "Пам'ять", "volume": 50, "price": 550, "requires": [], "incompatible_with": []},
+    ... }
+    >>> g = visualize_order_graph(["F6"], funcs, details, show=False)
     >>> sorted(g.nodes())
-    ['D15', 'remote_control']
-    >>> list(g.edges())
-    [('remote_control', 'D15')]
+    ['D15', 'D16', 'F6']
+    >>> sorted(g.edges())
+    [('D15', 'D16'), ('F6', 'D15')]
     """
     ...
 

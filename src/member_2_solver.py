@@ -77,7 +77,7 @@ def check_volume_limit(
 def validate_order_cnf(
     cnf_clauses: list[Clause],
     required_components: set[str],
-    details_data: dict[str, dict[str, Any]] | None = None,
+    details_data: dict[str, dict[str, Any]],
     max_volume: int = 5000,
 ) -> tuple[bool, list[Clause]]:
     """
