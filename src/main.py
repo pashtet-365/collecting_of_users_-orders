@@ -5,6 +5,7 @@
 та послідовно виконує етапи обробки замовлення.
 """
 import os
+import json
 
 from member_1_input_cnf import (
     build_2cnf_formula,
