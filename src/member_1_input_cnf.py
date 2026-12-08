@@ -19,9 +19,16 @@
 
 import json
 from typing import Any
+import sys
 
 Literal = tuple[str, bool]
 Clause = tuple[Literal, Literal]
+
+
+def check_stop() -> None:
+    """Завершує програму"""
+    print("Роботу конфігуратора завершено. До побачення!")
+    sys.exit()
 
 
 def load_catalog(
@@ -93,7 +100,9 @@ def select_model(
         text += "ОБЕРІТЬ МОДЕЛЬ КАВОМАШИНИ\n\n"
         for number, (model_name, info) in enumerate(models.items(), start=1):
             text += f"{number}. {model_name}\n"
-            text += f"   {info['dimensions']} | вільний об’єм: {info['free_volume']} см³ | "
+            text += (
+                f"   {info['dimensions']} | вільний об’єм: {info['free_volume']} см³ | "
+            )
             text += f"функцій на вибір: {len(info['available_functions'])}\n"
         text += "─" * 44
         print(text)
@@ -115,8 +124,8 @@ def select_model(
             break
         except ValueError as error:
             if raw_input is not None:
-                raise          # тест: передаємо помилку далі
-            print(error)       # людина: показуємо помилку й питаємо знову
+                raise  # тест: передаємо помилку далі
+            print(error)  # людина: показуємо помилку й питаємо знову
 
     model_name = model_names[number - 1]
     model = models[model_name]
@@ -221,7 +230,24 @@ def get_required_components(
     Вихідні дані:
         set[str]: множина кодів усіх необхідних деталей (наприклад, {'D1', 'D2', 'D3', ...}).
     """
-    ...
+    if details_data is None:
+        _, details_data = load_catalog()
+
+    result = set()
+    part_result = []
+
+    # прямі деталі вибраних функцій
+    for el in selected_functions:
+        part_result.extend(functions_data[el])
+
+    # перевіряємо деталі по одній, доки є що перевіряти
+    while part_result:
+        det = part_result.pop()
+        if det not in result:
+            result.add(det)
+            part_result.extend(details_data[det]["requires"])
+
+    return result
 
 
 def build_2cnf_formula(
@@ -243,7 +269,30 @@ def build_2cnf_formula(
     Вихідні дані:
         list[Clause]: список клауз 2-КНФ для передачі Учаснику 2.
     """
-    ...
+    formula = []
+
+    # 1. Несумісність: "A не стоїть АБО B не стоїть"
+    for detail, info in details_data.items():
+        for other in info["incompatible_with"]:
+            clause = ((detail, False), (other, False))
+            reverse = ((other, False), (detail, False))
+            if clause not in formula and reverse not in formula:
+                formula.append(clause)
+
+    # 2. Залежність: "A не стоїть АБО B стоїть"
+    for detail, info in details_data.items():
+        for needed in info["requires"]:
+            formula.append(((detail, False), (needed, True)))
+
+    # 3. Вимога користувача: "X стоїть АБО X стоїть"
+    added = []
+    for func in selected_functions:
+        for detail in functions_data[func]:
+            if detail not in added:
+                added.append(detail)
+                formula.append(((detail, True), (detail, True)))
+
+    return formula
 
 
 def choice() -> int:
@@ -275,7 +324,9 @@ if __name__ == "__main__":
             text += f"{number}. {model_name}\n"
             text += f"   Габарити: {info['dimensions']}\n"
             text += f"   Загальний об’єм: {info['base_volume']} см³\n"
-            text += f"   Вільний об’єм для додаткових деталей: {info['free_volume']} см³\n"
+            text += (
+                f"   Вільний об’єм для додаткових деталей: {info['free_volume']} см³\n"
+            )
             text += f"   Максимум функцій одночасно: {info['max_functions']}\n"
             text += "   Доступні функції:\n"
             for code in info["available_functions"]:
@@ -284,10 +335,9 @@ if __name__ == "__main__":
 
         print(text)
 
-        print(text)
         print("1. Створити замовлення")
         print("2. Переглянути несумісні функції")
-        print("0. Повернутися до головного меню")
+        print("0. Вихід")
         user_choice = choice()
 
         if user_choice == 2:
@@ -326,19 +376,39 @@ if __name__ == "__main__":
             for d1, d2 in detail_pairs:
                 for f1 in functions:
                     for f2 in functions:
-                        if f1 < f2 and ((d1 in func_parts[f1] and d2 in func_parts[f2])
-                                        or (d2 in func_parts[f1] and d1 in func_parts[f2])):
+                        if f1 < f2 and (
+                            (d1 in func_parts[f1] and d2 in func_parts[f2])
+                            or (d2 in func_parts[f1] and d1 in func_parts[f2])
+                        ):
                             number += 1
-                            in_models = [name for name, m in models.items()
-                                        if f1 in m["available_functions"] and f2 in m["available_functions"]]
+                            in_models = [
+                                name
+                                for name, m in models.items()
+                                if f1 in m["available_functions"]
+                                and f2 in m["available_functions"]
+                            ]
                             text += f"{number}. {f1} {functions[f1]['name']} / {f2} {functions[f2]['name']}\n"
                             text += f"   Деталі: {d1} {details_catalog[d1]['name']} / {d2} {details_catalog[d2]['name']}\n"
                             text += f"   Причина: {reasons.get((d1, d2), 'несумісні деталі')}\n"
                             text += f"   Моделі: {', '.join(in_models)}\n\n"
-
             print(text)
-            user_choice == input('1. Створити замовлення \n0. Вихід')
-            #if user_choice == 0:
+            print("1. Створити замовлення")
+            print("0. Вихід")
+            user_choice = choice()
+
     if user_choice == 1:
         funcs_data, free_volume = select_model(func_catalog)
-    
+        selected = parse_user_selection(funcs_data)
+        if not selected:
+            print("Ви не обрали жодної функції.")
+        else:
+            need_details = get_required_components(
+                selected, funcs_data, details_catalog
+            )
+            formula = build_2cnf_formula(selected, funcs_data, details_catalog)
+
+            print(f"Обрані функції: {selected}")
+            print(f"Потрібні деталі: {sorted(need_details, key=lambda d: int(d[1:]))}")
+            print(f"Кількість клауз у 2-КНФ: {len(formula)}")
+    if user_choice == 0:
+        check_stop()
