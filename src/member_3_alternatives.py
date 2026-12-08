@@ -159,13 +159,48 @@ def choose_alternative_cli(
     functions_data: dict[str, list[str]],
     details_data: dict[str, dict[str, Any]],
     max_volume: int,
-    raw_choice: str,
+    raw_choice: str | None = None,
 ) -> list[str]:
     """
     Виводить причини відхилення замовлення, показує допустимі альтернативи
     та повертає обраний користувачем варіант (у циклі повторює запит при помилці вводу).
+    Якщо користувач обрав 0 або альтернатив немає — повертає порожній список.
     """
-    ...
+    info = explain_failure(selected_functions, functions_data, details_data, max_volume)
+
+    print("\nЗАМОВЛЕННЯ НЕМОЖЛИВЕ")
+    for func_1, func_2 in info["conflicting_functions"]:
+        print(f"Несумісні функції: {func_1} і {func_2}")
+    for detail_1, detail_2 in info["conflicting_components"]:
+        print(f"Причина: деталі {detail_1} і {detail_2} несумісні")
+    if info["volume_excess"] > 0:
+        print(f"Об'єм: {info['total_volume']} / {max_volume} см³, "
+              f"перевищення на {info['volume_excess']} см³")
+
+    alternatives = find_valid_alternatives(
+        selected_functions, functions_data, details_data, max_volume
+    )
+    if not alternatives:
+        print("Допустимих альтернатив немає.")
+        return []
+
+    print("\nДопустимі альтернативи:")
+    for number, alternative in enumerate(alternatives, start=1):
+        volume = explain_failure(alternative, functions_data, details_data, max_volume)["total_volume"]
+        print(f"{number}. {' + '.join(alternative)} — {volume} см³")
+    print("0. Скасувати замовлення")
+
+    while True:
+        if raw_choice is None:
+            raw_choice = input("Ваш вибір: ")
+        choice = raw_choice.strip()
+        raw_choice = None
+
+        if choice == "0":
+            return []
+        if choice.isdigit() and 1 <= int(choice) <= len(alternatives):
+            return alternatives[int(choice) - 1]
+        print(f"Введіть число від 0 до {len(alternatives)}.")
 
 
 if __name__ == "__main__":
