@@ -36,7 +36,7 @@ def main() -> None:
         print(f"Помилка завантаження файлів каталогу: {err}")
         return
     except (KeyboardInterrupt, EOFError):
-        print("\nРоботу конфігуратора перервано користувачем.")
+        print("\nРоботу програми перервано користувачем.")
         return
     while True:
         try:
