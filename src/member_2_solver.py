@@ -77,8 +77,8 @@ def check_volume_limit(
 def validate_order_cnf(
     cnf_clauses: list[Clause],
     required_components: set[str],
-    details_data: dict[str, dict[str, Any]],
-    max_volume: int = 5000,
+    max_volume: int,
+    details_data: dict[str, dict[str, Any]] | None = None,
 ) -> tuple[bool, list[Clause]]:
     """
     Головна функція Учасника 2: перевіряє одночасно виконуваність 2-КНФ та ліміт об'єму.
@@ -87,8 +87,8 @@ def validate_order_cnf(
     Вхідні дані:
         cnf_clauses (list[Clause]): об'єднана 2-КНФ формула від Учасника 1.
         required_components (set[str]): множина потрібних деталей замовлення.
+        max_volume (int): максимальний об'єм у см³.
         details_data (dict[str, dict[str, Any]] | None): каталог деталей із `data/details.json`.
-        max_volume (int): максимальний об'єм у см³ (5000).
 
     Вихідні дані:
         tuple[bool, list[Clause]]:
@@ -100,10 +100,10 @@ def validate_order_cnf(
     ...     "D13": {"volume": 1400, "incompatible_with": ["D11"]},
     ... }
     >>> ok_cnf = [(('D11', False), ('D13', False)), (('D11', True), ('D11', True))]
-    >>> validate_order_cnf(ok_cnf, {"D11"}, details) == (True, ok_cnf)
+    >>> validate_order_cnf(ok_cnf, {"D11"}, 5000, details) == (True, ok_cnf)
     True
     >>> bad_cnf = ok_cnf + [(('D13', True), ('D13', True))]
-    >>> validate_order_cnf(bad_cnf, {"D11", "D13"}, details) == (False, bad_cnf)
+    >>> validate_order_cnf(bad_cnf, {"D11", "D13"}, 5000, details) == (False, bad_cnf)
     True
     """
     ...
