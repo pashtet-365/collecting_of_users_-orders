@@ -105,8 +105,53 @@ def find_valid_alternatives(
     """
     За допомогою алгоритму Backtracking знаходить усі максимальні допустимі
     підмножини функцій із початкового запиту користувача з урахуванням `requires`.
+
+    >>> funcs = {"F4": ["D11"], "F5": ["D13"], "F6": ["D15"]}
+    >>> details = {
+    ...     "D10": {"volume": 100, "requires": [], "incompatible_with": []},
+    ...     "D11": {"volume": 700, "requires": ["D10"], "incompatible_with": ["D13"]},
+    ...     "D13": {"volume": 1650, "requires": ["D10"], "incompatible_with": ["D11"]},
+    ...     "D15": {"volume": 100, "requires": [], "incompatible_with": []},
+    ... }
+    >>> find_valid_alternatives(["F4", "F5", "F6"], funcs, details, max_volume=5600)
+    [['F4', 'F6'], ['F5', 'F6']]
     """
-    ...
+
+    def is_valid(funcs: list[str]) -> bool:
+        """Перевіряє, чи набір функцій не має конфліктів і влазить в об'єм."""
+        components = get_required_components(funcs, functions_data, details_data)
+
+        for detail in components:
+            for other in details_data[detail]["incompatible_with"]:
+                if other in components:
+                    return False
+
+        total_volume = 0
+        for detail in components:
+            total_volume += details_data[detail]["volume"]
+        return total_volume <= max_volume
+
+    results = []
+
+    def backtrack(index: int, current: list[str]) -> None:
+        if index == len(selected_functions):
+            for func in selected_functions:
+                if func not in current and is_valid(current + [func]):
+                    return
+            results.append(current.copy())
+            return
+
+        func = selected_functions[index]
+
+        if is_valid(current + [func]):
+            current.append(func)
+            backtrack(index + 1, current)
+            current.pop()
+
+        backtrack(index + 1, current)
+
+    backtrack(0, [])
+    return results
 
 
 def choose_alternative_cli(
@@ -114,13 +159,48 @@ def choose_alternative_cli(
     functions_data: dict[str, list[str]],
     details_data: dict[str, dict[str, Any]],
     max_volume: int,
-    raw_choice: str,
+    raw_choice: str | None = None,
 ) -> list[str]:
     """
     Виводить причини відхилення замовлення, показує допустимі альтернативи
     та повертає обраний користувачем варіант (у циклі повторює запит при помилці вводу).
+    Якщо користувач обрав 0 або альтернатив немає — повертає порожній список.
     """
-    ...
+    info = explain_failure(selected_functions, functions_data, details_data, max_volume)
+
+    print("\nЗАМОВЛЕННЯ НЕМОЖЛИВЕ")
+    for func_1, func_2 in info["conflicting_functions"]:
+        print(f"Несумісні функції: {func_1} і {func_2}")
+    for detail_1, detail_2 in info["conflicting_components"]:
+        print(f"Причина: деталі {detail_1} і {detail_2} несумісні")
+    if info["volume_excess"] > 0:
+        print(f"Об'єм: {info['total_volume']} / {max_volume} см³, "
+              f"перевищення на {info['volume_excess']} см³")
+
+    alternatives = find_valid_alternatives(
+        selected_functions, functions_data, details_data, max_volume
+    )
+    if not alternatives:
+        print("Допустимих альтернатив немає.")
+        return []
+
+    print("\nДопустимі альтернативи:")
+    for number, alternative in enumerate(alternatives, start=1):
+        volume = explain_failure(alternative, functions_data, details_data, max_volume)["total_volume"]
+        print(f"{number}. {' + '.join(alternative)} — {volume} см³")
+    print("0. Скасувати замовлення")
+
+    while True:
+        if raw_choice is None:
+            raw_choice = input("Ваш вибір: ")
+        choice = raw_choice.strip()
+        raw_choice = None
+
+        if choice == "0":
+            return []
+        if choice.isdigit() and 1 <= int(choice) <= len(alternatives):
+            return alternatives[int(choice) - 1]
+        print(f"Введіть число від 0 до {len(alternatives)}.")
 
 
 if __name__ == "__main__":
