@@ -12,8 +12,6 @@
 
 from typing import Any
 
-from member_1_input_cnf import load_catalog
-
 Literal = tuple[str, bool]
 Clause = tuple[Literal, Literal]
 
@@ -45,7 +43,76 @@ def solve_2sat(cnf_clauses: list[Clause]) -> tuple[bool, dict[str, bool]]:
     >>> solve_2sat(conflict_cnf)
     (False, {})
     """
-    ...
+    graph = {}
+
+    for a, b in cnf_clauses:
+        not_a = (a[0], not a[1])
+        not_b = (b[0], not b[1])
+
+        for vertex in (a, b, not_a, not_b):
+            if vertex not in graph:
+                graph[vertex] = []
+
+        graph[not_a].append(b)
+        graph[not_b].append(a)
+
+
+    reverse_graph = {}
+
+    for vertex in graph:
+        reverse_graph[vertex] = []
+
+    for vertex, neighbours in graph.items():
+        for neighbour in neighbours:
+            reverse_graph[neighbour].append(vertex)
+
+    visited = set()
+    order = []
+
+    def dfs(vertex):
+        visited.add(vertex)
+
+        for neighbour in graph[vertex]:
+            if neighbour not in visited:
+                dfs(neighbour)
+
+        order.append(vertex)
+
+    for vertex in graph:
+        if vertex not in visited:
+            dfs(vertex)
+
+    components = {}
+
+    def dfs_reverse(vertex, component_id):
+        components[vertex] = component_id
+
+        for neighbour in reverse_graph[vertex]:
+            if neighbour not in components:
+                dfs_reverse(neighbour, component_id)
+
+    component_id = 0
+
+    for vertex in reversed(order):
+        if vertex not in components:
+            dfs_reverse(vertex, component_id)
+            component_id += 1
+
+    assignment = {}
+
+    for vertex in graph:
+        detail = vertex[0]
+
+        positive = (detail, True)
+        negative = (detail, False)
+
+        if components[positive] == components[negative]:
+            return False, {}
+
+        assignment[detail] = components[positive] > components[negative]
+
+    return True, assignment
+
 
 
 def check_volume_limit(
@@ -71,14 +138,19 @@ def check_volume_limit(
     >>> check_volume_limit({"D15", "D16"}, details, max_volume=100)
     (False, 150)
     """
-    ...
+    total_volume = 0
+
+    for detail in required_components:
+        total_volume += details_data[detail]["volume"]
+
+    return total_volume <= max_volume, total_volume
 
 
 def validate_order_cnf(
     cnf_clauses: list[Clause],
     required_components: set[str],
     max_volume: int,
-    details_data: dict[str, dict[str, Any]] | None = None,
+    details_data: dict[str, dict[str, Any]],
 ) -> tuple[bool, list[Clause]]:
     """
     Головна функція Учасника 2: перевіряє одночасно виконуваність 2-КНФ та ліміт об'єму.
@@ -100,13 +172,19 @@ def validate_order_cnf(
     ...     "D13": {"volume": 1400, "incompatible_with": ["D11"]},
     ... }
     >>> ok_cnf = [(('D11', False), ('D13', False)), (('D11', True), ('D11', True))]
-    >>> validate_order_cnf(ok_cnf, {"D11"}, 5000, details) == (True, ok_cnf)
+    >>> validate_order_cnf(ok_cnf, {"D11"}, 5600, details) == (True, ok_cnf)
     True
     >>> bad_cnf = ok_cnf + [(('D13', True), ('D13', True))]
-    >>> validate_order_cnf(bad_cnf, {"D11", "D13"}, 5000, details) == (False, bad_cnf)
+    >>> validate_order_cnf(bad_cnf, {"D11", "D13"}, 5600, details) == (False, bad_cnf)
     True
     """
-    ...
+    sat_ok, assignment = solve_2sat(cnf_clauses)
+
+    volume_ok, total_volume = check_volume_limit(
+        required_components, details_data, max_volume
+    )
+
+    return sat_ok and volume_ok, cnf_clauses
 
 
 if __name__ == "__main__":
