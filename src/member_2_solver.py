@@ -12,8 +12,6 @@
 
 from typing import Any
 
-from member_1_input_cnf import load_catalog
-
 Literal = tuple[str, bool]
 Clause = tuple[Literal, Literal]
 
@@ -174,13 +172,19 @@ def validate_order_cnf(
     ...     "D13": {"volume": 1400, "incompatible_with": ["D11"]},
     ... }
     >>> ok_cnf = [(('D11', False), ('D13', False)), (('D11', True), ('D11', True))]
-    >>> validate_order_cnf(ok_cnf, {"D11"}, details) == (True, ok_cnf)
+    >>> validate_order_cnf(ok_cnf, {"D11"}, details, 5600) == (True, ok_cnf)
     True
     >>> bad_cnf = ok_cnf + [(('D13', True), ('D13', True))]
-    >>> validate_order_cnf(bad_cnf, {"D11", "D13"}, details) == (False, bad_cnf)
+    >>> validate_order_cnf(bad_cnf, {"D11", "D13"}, details, 5600) == (False, bad_cnf)
     True
     """
-    ...
+    sat_ok, assignment = solve_2sat(cnf_clauses)
+
+    volume_ok, total_volume = check_volume_limit(
+        required_components, details_data, max_volume
+    )
+
+    return sat_ok and volume_ok, cnf_clauses
 
 
 if __name__ == "__main__":
