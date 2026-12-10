@@ -140,7 +140,12 @@ def check_volume_limit(
     >>> check_volume_limit({"D15", "D16"}, details, max_volume=100)
     (False, 150)
     """
-    ...
+    total_volume = 0
+
+    for detail in required_components:
+        total_volume += details_data[detail]["volume"]
+
+    return total_volume <= max_volume, total_volume
 
 
 def validate_order_cnf(
