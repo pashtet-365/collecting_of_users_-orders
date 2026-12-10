@@ -150,7 +150,7 @@ def validate_order_cnf(
     cnf_clauses: list[Clause],
     required_components: set[str],
     details_data: dict[str, dict[str, Any]],
-    max_volume: int = 5000,
+    max_volume: int,
 ) -> tuple[bool, list[Clause]]:
     """
     Головна функція Учасника 2: перевіряє одночасно виконуваність 2-КНФ та ліміт об'єму.
