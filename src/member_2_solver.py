@@ -45,7 +45,76 @@ def solve_2sat(cnf_clauses: list[Clause]) -> tuple[bool, dict[str, bool]]:
     >>> solve_2sat(conflict_cnf)
     (False, {})
     """
-    ...
+    graph = {}
+
+    for a, b in cnf_clauses:
+        not_a = (a[0], not a[1])
+        not_b = (b[0], not b[1])
+
+        for vertex in (a, b, not_a, not_b):
+            if vertex not in graph:
+                graph[vertex] = []
+
+        graph[not_a].append(b)
+        graph[not_b].append(a)
+
+
+    reverse_graph = {}
+
+    for vertex in graph:
+        reverse_graph[vertex] = []
+
+    for vertex, neighbours in graph.items():
+        for neighbour in neighbours:
+            reverse_graph[neighbour].append(vertex)
+
+    visited = set()
+    order = []
+
+    def dfs(vertex):
+        visited.add(vertex)
+
+        for neighbour in graph[vertex]:
+            if neighbour not in visited:
+                dfs(neighbour)
+
+        order.append(vertex)
+
+    for vertex in graph:
+        if vertex not in visited:
+            dfs(vertex)
+
+        components = {}
+
+    def dfs_reverse(vertex, component_id):
+        components[vertex] = component_id
+
+        for neighbour in reverse_graph[vertex]:
+            if neighbour not in components:
+                dfs_reverse(neighbour, component_id)
+
+    component_id = 0
+
+    for vertex in reversed(order):
+        if vertex not in components:
+            dfs_reverse(vertex, component_id)
+            component_id += 1
+
+        assignment = {}
+
+    for vertex in graph:
+        detail = vertex[0]
+
+        positive = (detail, True)
+        negative = (detail, False)
+
+        if components[positive] == components[negative]:
+            return False, {}
+
+        assignment[detail] = components[positive] > components[negative]
+
+    return True, assignment
+
 
 
 def check_volume_limit(
