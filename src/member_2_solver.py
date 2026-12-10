@@ -82,7 +82,7 @@ def solve_2sat(cnf_clauses: list[Clause]) -> tuple[bool, dict[str, bool]]:
         if vertex not in visited:
             dfs(vertex)
 
-        components = {}
+    components = {}
 
     def dfs_reverse(vertex, component_id):
         components[vertex] = component_id
@@ -98,7 +98,7 @@ def solve_2sat(cnf_clauses: list[Clause]) -> tuple[bool, dict[str, bool]]:
             dfs_reverse(vertex, component_id)
             component_id += 1
 
-        assignment = {}
+    assignment = {}
 
     for vertex in graph:
         detail = vertex[0]
