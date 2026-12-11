@@ -20,8 +20,8 @@ from member_1_input_cnf import get_required_components, load_catalog
 def explain_failure(
     selected_functions: list[str],
     functions_data: dict[str, list[str]],
-    details_data: dict[str, dict[str, Any]],
     max_volume: int,
+    details_data: dict[str, dict[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """
     Знаходить усі конфліктні пари деталей/функцій (з урахуванням залежностей `requires`)
@@ -33,7 +33,7 @@ def explain_failure(
     ...     "D11": {"volume": 700, "requires": ["D10"], "incompatible_with": ["D13"]},
     ...     "D13": {"volume": 1650, "requires": ["D10"], "incompatible_with": ["D11"]},
     ... }
-    >>> res = explain_failure(["F4", "F5"], funcs, details, max_volume=5600)
+    >>> res = explain_failure(["F4", "F5"], funcs, 5600, details)
     >>> res["conflicting_components"]
     [('D11', 'D13')]
     >>> res["conflicting_functions"]
@@ -113,7 +113,7 @@ def find_valid_alternatives(
     ...     "D13": {"volume": 1650, "requires": ["D10"], "incompatible_with": ["D11"]},
     ...     "D15": {"volume": 100, "requires": [], "incompatible_with": []},
     ... }
-    >>> find_valid_alternatives(["F4", "F5", "F6"], funcs, details, max_volume=5600)
+    >>> find_valid_alternatives(["F4", "F5", "F6"], funcs, 5600, details)
     [['F4', 'F6'], ['F5', 'F6']]
     """
     if details_data is None:
@@ -180,7 +180,7 @@ def choose_alternative_cli(
               f"перевищення на {info['volume_excess']} см³")
 
     alternatives = find_valid_alternatives(
-        selected_functions, functions_data, details_data, max_volume
+        selected_functions, functions_data, max_volume, details_data
     )
     if not alternatives:
         print("Допустимих альтернатив немає.")
