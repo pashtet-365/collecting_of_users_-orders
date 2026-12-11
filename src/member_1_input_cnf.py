@@ -67,7 +67,9 @@ def print_models_catalog(
     functions_dict = func_catalog["functions"]
 
     text = "●  ●  ●     COFFEE / TERMINAL\n" + "─" * 44 + "\n"
-    text += "МОДЕЛІ КАВОМАШИН\n\n" if show_functions else "ОБЕРІТЬ МОДЕЛЬ КАВОМАШИНИ\n\n"
+    text += (
+        "МОДЕЛІ КАВОМАШИН\n\n" if show_functions else "ОБЕРІТЬ МОДЕЛЬ КАВОМАШИНИ\n\n"
+    )
     for idx, (m_name, m_info) in enumerate(models_dict.items(), start=1):
         text += f"{idx}. {m_name}\n"
         text += (
@@ -98,7 +100,9 @@ def print_available_functions(
     for idx, f_code in enumerate(funcs_data, start=1):
         text += f"{idx}. {functions_catalog[f_code]['name']}\n"
     text += "─" * 44 + "\n"
-    text += "Підказка: введіть номери потрібних функцій через пробіл (наприклад: 1 3 5)."
+    text += (
+        "Підказка: введіть номери потрібних функцій через пробіл (наприклад: 1 3 5)."
+    )
     print(text)
 
 
@@ -175,7 +179,9 @@ def select_model(
 
     # Для людини одразу показуємо функції обраної моделі з номерами
     if raw_input is None:
-        print_available_functions(model_name, model["free_volume"], funcs_data, functions)
+        print_available_functions(
+            model_name, model["free_volume"], funcs_data, functions
+        )
 
     return funcs_data, model["free_volume"]
 
@@ -327,10 +333,53 @@ def build_2cnf_formula(
     return formula
 
 
+def price(
+    func_catalog: dict[str, Any],
+    details_data: dict[str, dict[str, Any]],
+    codes: list[str] | None = None,
+) -> None:
+    """
+    Виводить вартість додаткових функцій: для кожної функції — усі потрібні деталі
+    (разом із залежностями `requires`) з ціною та сумарну вартість.
+
+    Вхідні дані:
+        func_catalog (dict[str, Any]): каталог із `data/func.json` (ключ 'functions').
+        details_data (dict[str, dict[str, Any]]): каталог деталей із `data/details.json`.
+        codes (list[str] | None): які функції показати (якщо None — усі).
+    """
+    functions = func_catalog["functions"]
+    if codes is None:
+        codes = list(functions.keys())
+
+    text = "ВАРТІСТЬ ДОДАТКОВИХ ФУНКЦІЙ\n" + "─" * 44 + "\n"
+    for code in codes:
+        details = get_required_components(
+            [code], {code: functions[code]["details"]}, details_data
+        )
+        details = sorted(details, key=lambda d: int(d[1:]))
+
+        text += f"{code} {functions[code]['name']}:\n"
+        total = 0
+        for det in details:
+            cost = details_data[det]["price"]
+            total += cost
+            text += f"   {det} {details_data[det]['name']} — {cost} грн\n"
+        text += f"   Разом: {total} грн\n\n"
+
+    print(text)
+
+
 def choice() -> int:
     """Зчитує пункт меню (0, 1 або 2) з перевіркою коректності вводу."""
     while True:
         user = input("Ваш вибір: ").strip()
+        try:
+            number = int(user)
+            if number in [0, 1, 2, 3]:
+                return number
+            print("Натисніть 1, 2, 3 або 0 залежно від вашого вибору")
+        except TypeError:
+            print("Натисніть 1 або 2 або 3 або 0 залежно від вашого вибору")
         if not user.isdigit() or int(user) not in [0, 1, 2]:
             print("Натисніть 1 або 2 або 0 залежно від вашого вибору")
         else:
@@ -350,9 +399,20 @@ def run_start_menu(
     print("COFFEE MACHINE CONFIGURATOR")
     print("1. Створити замовлення")
     print("2. Переглянути моделі кавомашин")
+    print("3. Вартість функцій")
     print("0. Вихід")
     user_choice = choice()
-
+    if user_choice == 3:
+        price(func_catalog, details_catalog)
+        print(
+            "Примітка: якщо кілька функцій мають однакові деталі, кожна така деталь\n"
+            "купується та оплачується лише один раз. Тому вартість замовлення з кількох\n"
+            "функцій рахується за деталями, а не як сума вартостей окремих функцій."
+        )
+        print("1. Створити замовлення")
+        print("2. Переглянути моделі кавомашин")
+        print("0. Вихід")
+        user_choice = choice()
     if user_choice == 2:
         models = func_catalog["models"]
         functions = func_catalog["functions"]
@@ -434,8 +494,7 @@ def run_start_menu(
             print("0. Вихід")
             user_choice = choice()
 
-    
-    #перенесено в мейн
+    # перенесено в мейн
 
     # if user_choice == 1:
     #     funcs_data, free_volume = select_model(func_catalog)
@@ -453,4 +512,3 @@ def run_start_menu(
     #         print(f"Кількість клауз у 2-КНФ: {len(formula)}")
     if user_choice == 0:
         check_stop()
-
