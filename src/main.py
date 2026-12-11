@@ -7,7 +7,6 @@
 import argparse
 import json
 import os
-from typing import Any
 
 from member_1_input_cnf import (
     print_available_functions,
@@ -17,6 +16,7 @@ from member_1_input_cnf import (
     load_catalog,
     parse_user_selection,
     select_model,
+    run_start_menu
 )
 from member_2_solver import validate_order_cnf
 from member_3_alternatives import choose_alternative_cli
@@ -88,6 +88,10 @@ def main() -> None:
         if args.list_models:
             print_models_catalog(func_catalog, show_functions=True)
             return
+
+        if args.model is None and args.functions is None:
+            run_start_menu(func_catalog, details_data)
+        
         if args.model is None and args.functions is not None:
             print(
                 f"Попередньо задані номери функцій: '{args.functions}'. "
@@ -136,23 +140,10 @@ def main() -> None:
             final_formula = build_2cnf_formula(user_want_funcs, funcs_data, details_data)
             available, _ = validate_order_cnf(final_formula, user_wanted_details, free_volume, details_data)
 
-
+            
             # альтернатива
             if not available:
                 alternative = choose_alternative_cli(user_want_funcs, funcs_data, details_data, free_volume)
-                first = input("Ви точно хочете продовжити?('ні', щоб відмінити)")
-                if first == "ні":
-                    continue
-                second = input("Точно-точно?")
-                if second == "ні":
-                    continue
-                third = input("Точно-точно-точно?")
-                if third == "ні":
-                    continue
-                forth = input("Ви дійсно не сумніваєтесь в своєму виборі?")
-                if forth == "ні":
-                    continue
-                print("Гаразд, тоді оформлюємо замовлення..")
                 if not alternative:
                     print("Замовлення скасовано. Спробуйте обрати інший набір функцій.")
                     raw_funcs = None
@@ -163,6 +154,30 @@ def main() -> None:
                         func_catalog["functions"],
                     )
                     continue
+                
+                prompts = (
+                    "Ви точно хочете продовжити? ('ні', щоб відмінити): ",
+                    "Точно-точно? ",
+                    "Точно-точно-точно? ",
+                    "Ви дійсно не сумніваєтесь в своєму виборі? ",
+                )
+                confirmed = True
+                for prompt in prompts:
+                    if input(prompt).strip().lower() == "ні":
+                        confirmed = False
+                        break
+
+                if not confirmed:
+                    print("Замовлення скасовано. Спробуйте обрати інший набір функцій.")
+                    raw_funcs = None
+                    print_available_functions(
+                        selected_model_name,
+                        free_volume,
+                        funcs_data,
+                        func_catalog["functions"],
+                    )
+                    continue
+
                 print(f"Підтверджено альтернативну конфігурацію: {alternative}")
                 user_want_funcs = alternative
         except ValueError as err:

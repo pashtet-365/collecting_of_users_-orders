@@ -337,8 +337,14 @@ def choice() -> int:
             return int(user)
 
 
-if __name__ == "__main__":
-    func_catalog, details_catalog = load_catalog("data/func.json", "data/details.json")
+def run_start_menu(
+    func_catalog: dict[str, Any],
+    details_catalog: dict[str, dict[str, Any]],
+) -> None:
+    """
+    Показує стартове меню конфігуратора: створення замовлення (1),
+    перегляд каталогу моделей і несумісних функцій (2) або вихід (0).
+    """
     print("● ● ●  COFFEE / TERMINAL")
     print("─" * 44)
     print("COFFEE MACHINE CONFIGURATOR")
@@ -428,19 +434,23 @@ if __name__ == "__main__":
             print("0. Вихід")
             user_choice = choice()
 
-    if user_choice == 1:
-        funcs_data, free_volume = select_model(func_catalog)
-        selected = parse_user_selection(funcs_data)
-        if not selected:
-            print("Ви не обрали жодної функції.")
-        else:
-            need_details = get_required_components(
-                selected, funcs_data, details_catalog
-            )
-            formula = build_2cnf_formula(selected, funcs_data, details_catalog)
+    
+    #перенесено в мейн
 
-            print(f"Обрані функції: {selected}")
-            print(f"Потрібні деталі: {sorted(need_details, key=lambda d: int(d[1:]))}")
-            print(f"Кількість клауз у 2-КНФ: {len(formula)}")
+    # if user_choice == 1:
+    #     funcs_data, free_volume = select_model(func_catalog)
+    #     selected = parse_user_selection(funcs_data)
+    #     if not selected:
+    #         print("Ви не обрали жодної функції.")
+    #     else:
+    #         need_details = get_required_components(
+    #             selected, funcs_data, details_catalog
+    #         )
+    #         formula = build_2cnf_formula(selected, funcs_data, details_catalog)
+
+    #         print(f"Обрані функції: {selected}")
+    #         print(f"Потрібні деталі: {sorted(need_details, key=lambda d: int(d[1:]))}")
+    #         print(f"Кількість клауз у 2-КНФ: {len(formula)}")
     if user_choice == 0:
         check_stop()
+
