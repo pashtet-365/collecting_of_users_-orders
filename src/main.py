@@ -10,6 +10,8 @@ import os
 from typing import Any
 
 from member_1_input_cnf import (
+    print_available_functions,
+    print_models_catalog,
     build_2cnf_formula,
     get_required_components,
     load_catalog,
@@ -76,23 +78,6 @@ def parse_cli_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def print_models_catalog(func_catalog: dict[str, Any]) -> None:
-    """Виводить довідкову інформацію про всі доступні моделі кавомашин."""
-    models = func_catalog["models"]
-    functions = func_catalog["functions"]
-
-    print("МОДЕЛІ КАВОМАШИН")
-    print("─" * 44)
-    for number, (model_name, info) in enumerate(models.items(), start=1):
-        print(f"{number}. {model_name}")
-        print(f"   Габарити: {info['dimensions']}")
-        print(f"   Вільний об’єм для додаткових деталей: {info['free_volume']} см³")
-        print("   Доступні функції:")
-        for idx, code in enumerate(info["available_functions"], start=1):
-            print(f"      {idx}. [{code}] {functions[code]['name']}")
-        print()
-
-
 def main() -> None:
     """Запускає повний цикл конфігурації кавомашини."""
     args = parse_cli_args()
@@ -100,7 +85,7 @@ def main() -> None:
     try:
         func_catalog, details_data = load_catalog(args.func_path, args.details_path)
         if args.list_models:
-            print_models_catalog(func_catalog)
+            print_models_catalog(func_catalog, show_functions=True)
             return
         funcs_data, free_volume = select_model(func_catalog, raw_input=args.model)
     except (FileNotFoundError, json.JSONDecodeError, OSError) as err:

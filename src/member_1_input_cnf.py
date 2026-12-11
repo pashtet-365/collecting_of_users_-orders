@@ -55,6 +55,53 @@ def load_catalog(
     return functions_data, details_data
 
 
+def print_models_catalog(
+    func_catalog: dict[str, Any],
+    show_functions: bool = True,
+) -> None:
+    """
+    Виводить список усіх моделей кавомашин у форматі COFFEE / TERMINAL.
+    Якщо show_functions=True (для --list-models), додатково показує функції кожної моделі.
+    """
+    models_dict = func_catalog["models"]
+    functions_dict = func_catalog["functions"]
+
+    text = "●  ●  ●     COFFEE / TERMINAL\n" + "─" * 44 + "\n"
+    text += "МОДЕЛІ КАВОМАШИН\n\n" if show_functions else "ОБЕРІТЬ МОДЕЛЬ КАВОМАШИНИ\n\n"
+    for idx, (m_name, m_info) in enumerate(models_dict.items(), start=1):
+        text += f"{idx}. {m_name}\n"
+        text += (
+            f"   {m_info['dimensions']} | вільний об’єм: {m_info['free_volume']} см³ | "
+            f"функцій на вибір: {len(m_info['available_functions'])}\n"
+        )
+        if show_functions:
+            text += "   Доступні функції:\n"
+            for f_idx, f_code in enumerate(m_info["available_functions"], start=1):
+                text += f"      {f_idx}. {functions_dict[f_code]['name']}\n"
+            text += "\n"
+    text += "─" * 44
+    print(text)
+
+
+def print_available_functions(
+    model_name: str | None,
+    free_volume: int,
+    funcs_data: dict[str, list[str]],
+    functions_catalog: dict[str, Any],
+) -> None:
+    """Виводить пронумерований список доступних функцій обраної моделі та підказку для вводу."""
+    header = f"\nМодель: {model_name}" if model_name else "\nОбрана модель"
+    text = f"{header}\n"
+    text += f"Вільний об’єм: {free_volume} см³\n"
+    text += "─" * 44 + "\n"
+    text += "ДОСТУПНІ ДОДАТКОВІ ФУНКЦІЇ\n"
+    for idx, f_code in enumerate(funcs_data, start=1):
+        text += f"{idx}. {functions_catalog[f_code]['name']}\n"
+    text += "─" * 44 + "\n"
+    text += "Підказка: введіть номери потрібних функцій через пробіл (наприклад: 1 3 5)."
+    print(text)
+
+
 def select_model(
     func_catalog: dict[str, Any],
     raw_input: str | None = None,
@@ -96,16 +143,7 @@ def select_model(
 
     # Меню моделей показуємо лише людині
     if raw_input is None:
-        text = "●  ●  ●     COFFEE / TERMINAL\n" + "─" * 44 + "\n"
-        text += "ОБЕРІТЬ МОДЕЛЬ КАВОМАШИНИ\n\n"
-        for number, (model_name, info) in enumerate(models.items(), start=1):
-            text += f"{number}. {model_name}\n"
-            text += (
-                f"   {info['dimensions']} | вільний об’єм: {info['free_volume']} см³ | "
-            )
-            text += f"функцій на вибір: {len(info['available_functions'])}\n"
-        text += "─" * 44
-        print(text)
+        print_models_catalog(func_catalog, show_functions=False)
 
     while True:
         if raw_input is None:
@@ -137,13 +175,7 @@ def select_model(
 
     # Для людини одразу показуємо функції обраної моделі з номерами
     if raw_input is None:
-        text = f"\nМодель: {model_name}\n"
-        text += f"Вільний об’єм: {model['free_volume']} см³\n"
-        text += "─" * 44 + "\n"
-        text += "ДОСТУПНІ ДОДАТКОВІ ФУНКЦІЇ\n"
-        for number, code in enumerate(funcs_data, start=1):
-            text += f"{number}. {functions[code]['name']}\n"
-        print(text)
+        print_available_functions(model_name, model["free_volume"], funcs_data, functions)
 
     return funcs_data, model["free_volume"]
 
