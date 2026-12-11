@@ -99,8 +99,8 @@ def explain_failure(
 def find_valid_alternatives(
     selected_functions: list[str],
     functions_data: dict[str, list[str]],
-    details_data: dict[str, dict[str, Any]],
     max_volume: int,
+    details_data: dict[str, dict[str, Any]] | None=None,
 ) -> list[list[str]]:
     """
     За допомогою алгоритму Backtracking знаходить усі максимальні допустимі
@@ -116,6 +116,8 @@ def find_valid_alternatives(
     >>> find_valid_alternatives(["F4", "F5", "F6"], funcs, details, max_volume=5600)
     [['F4', 'F6'], ['F5', 'F6']]
     """
+    if details_data is None:
+        _, details_data = load_catalog()
 
     def is_valid(funcs: list[str]) -> bool:
         """Перевіряє, чи набір функцій не має конфліктів і влазить в об'єм."""
@@ -166,7 +168,7 @@ def choose_alternative_cli(
     та повертає обраний користувачем варіант (у циклі повторює запит при помилці вводу).
     Якщо користувач обрав 0 або альтернатив немає — повертає порожній список.
     """
-    info = explain_failure(selected_functions, functions_data, details_data, max_volume)
+    info = explain_failure(selected_functions, functions_data, max_volume, details_data)
 
     print("\nЗАМОВЛЕННЯ НЕМОЖЛИВЕ")
     for func_1, func_2 in info["conflicting_functions"]:
@@ -186,7 +188,7 @@ def choose_alternative_cli(
 
     print("\nДопустимі альтернативи:")
     for number, alternative in enumerate(alternatives, start=1):
-        volume = explain_failure(alternative, functions_data, details_data, max_volume)["total_volume"]
+        volume = explain_failure(alternative, functions_data, max_volume, details_data)["total_volume"]
         print(f"{number}. {' + '.join(alternative)} — {volume} см³")
     print("0. Скасувати замовлення")
 
