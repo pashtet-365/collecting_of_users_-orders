@@ -97,7 +97,7 @@ def main() -> None:
                 f"Попередньо задані номери функцій: '{args.functions}'. "
                 "Спочатку оберіть модель кавомашини зі списку нижче:"
             )
-        funcs_data, free_volume = select_model(func_catalog, raw_input=args.model)
+        funcs_data, free_volume, selected_model_name = select_model(func_catalog, raw_input=args.model)
     except (FileNotFoundError, json.JSONDecodeError, OSError) as err:
         print(f"Помилка завантаження файлів каталогу: {err}")
         return
@@ -110,12 +110,8 @@ def main() -> None:
 
 
 
-    #інфа про модель + виведення інфи про функції якщо було -m без -f
-
-    model_names = list(func_catalog["models"].keys())
-    selected_model_name = (
-        model_names[int(args.model.strip()) - 1] if args.model is not None else None
-    )
+# інфа про модель + виведення інфи про функції якщо було -m без -f
+    base_price = func_catalog["models"][selected_model_name].get("base_price", 0)
     raw_funcs = args.functions
 
 
@@ -143,7 +139,7 @@ def main() -> None:
             
             # альтернатива
             if not available:
-                alternative = choose_alternative_cli(user_want_funcs, funcs_data, details_data, free_volume)
+                alternative = choose_alternative_cli(user_want_funcs, funcs_data, details_data, free_volume, functions_catalog=func_catalog["functions"])
                 if not alternative:
                     print("Замовлення скасовано. Спробуйте обрати інший набір функцій.")
                     raw_funcs = None
@@ -151,23 +147,21 @@ def main() -> None:
                         selected_model_name,
                         free_volume,
                         funcs_data,
-                        func_catalog["functions"],
+                        func_catalog["functions"]
                     )
                     continue
-                
-                prompts = (
-                    "Ви точно хочете продовжити? ('ні', щоб відмінити): ",
-                    "Точно-точно? ",
-                    "Точно-точно-точно? ",
-                    "Ви дійсно не сумніваєтесь в своєму виборі? ",
-                )
-                confirmed = True
-                for prompt in prompts:
-                    if input(prompt).strip().lower() == "ні":
-                        confirmed = False
-                        break
+                user_want_funcs = alternative
 
-                if not confirmed:
+            final_dict = build_final_summary(user_want_funcs, funcs_data, details_data, free_volume, base_price)
+            print(f"\nЗагальна вартість обраного замовлення: {final_dict['total_price']} грн")
+            
+            if not (args.model is not None and raw_funcs is not None and args.no_show):
+                prompt = (
+                    "Ви точно хочете обрати цю альтернативу? ('ні', щоб відмінити): "
+                    if not available
+                    else "Ви точно хочете підтвердити замовлення? ('ні', щоб відмінити): "
+                )
+                if input(prompt).strip().lower() == "ні":
                     print("Замовлення скасовано. Спробуйте обрати інший набір функцій.")
                     raw_funcs = None
                     print_available_functions(
@@ -178,8 +172,6 @@ def main() -> None:
                     )
                     continue
 
-                print(f"Підтверджено альтернативну конфігурацію: {alternative}")
-                user_want_funcs = alternative
         except ValueError as err:
             print(f"Помилка введених даних: {err}. Спробуйте ще раз.")
             if raw_funcs is not None:
@@ -195,7 +187,7 @@ def main() -> None:
 
 
         try: #граф
-            final_dict = build_final_summary(user_want_funcs, funcs_data, details_data, free_volume)
+            
             print_final_summary(final_dict, details_data, func_catalog["functions"])
             output_dir = os.path.dirname(args.output)
             if output_dir:

@@ -25,6 +25,7 @@ def build_final_summary(
     functions_data: dict[str, list[str]],
     details_data: dict[str, dict[str, Any]],
     max_volume: int,
+    base_price: int = 0
 ) -> dict[str, Any]:
     """
     Формує підсумкову специфікацію замовлення: реалізовані функції, усі встановлені деталі
@@ -81,7 +82,7 @@ def build_final_summary(
         components.append('D' + str(number))
 
     volume = 0
-    price = 0
+    price = base_price
     for detail in components:
         volume += details_data[detail]['volume']
         price += details_data[detail]['price']

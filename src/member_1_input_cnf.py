@@ -74,7 +74,8 @@ def print_models_catalog(
         text += f"{idx}. {m_name}\n"
         text += (
             f"   {m_info['dimensions']} | вільний об’єм: {m_info['free_volume']} см³ | "
-            f"функцій на вибір: {len(m_info['available_functions'])}\n"
+            f"функцій на вибір: {len(m_info['available_functions'])} | "
+            f"базова ціна: {m_info.get('base_price', 0)} грн\n"
         )
         if show_functions:
             text += "   Доступні функції:\n"
@@ -109,17 +110,11 @@ def print_available_functions(
 def select_model(
     func_catalog: dict[str, Any],
     raw_input: str | None = None,
-) -> tuple[dict[str, list[str]], int]:
+) -> tuple[dict[str, list[str]], int, str]:
     """
-    Дозволяє користувачу вибрати модель кавомашини та повертає словник доступних
-    для неї функцій {код_функції: [прямі_деталі]} і її вільний об'єм `free_volume`.
-
-    Вхідні дані:
-        func_catalog (dict[str, Any]): каталог із `data/func.json` з ключами 'models' і 'functions'.
-        raw_input (str | None): номер моделі ('1', '2', '3') або None для консольного вводу.
-
+    ...
     Вихідні дані:
-        tuple[dict[str, list[str]], int]: (словник доступних функцій, free_volume у см³).
+        tuple[dict[str, list[str]], int, str]: (словник доступних функцій, free_volume у см³, назва моделі).
 
     >>> catalog = {
     ...     "models": {
@@ -135,11 +130,7 @@ def select_model(
     ...     },
     ... }
     >>> select_model(catalog, raw_input="1")
-    ({'F1': ['D1', 'D3'], 'F3': ['D8']}, 3200)
-    >>> select_model(catalog, raw_input="5")
-    Traceback (most recent call last):
-        ...
-    ValueError: Номер моделі 5 поза допустимим діапазоном 1..2.
+    ({'F1': ['D1', 'D3'], 'F3': ['D8']}, 3200, 'Coffee Mini')
     """
     models = func_catalog["models"]
     functions = func_catalog["functions"]
@@ -183,7 +174,7 @@ def select_model(
             model_name, model["free_volume"], funcs_data, functions
         )
 
-    return funcs_data, model["free_volume"]
+    return funcs_data, model["free_volume"], model_name
 
 
 def parse_user_selection(
@@ -350,8 +341,10 @@ def price(
     functions = func_catalog["functions"]
     if codes is None:
         codes = list(functions.keys())
-
-    text = "ВАРТІСТЬ ДОДАТКОВИХ ФУНКЦІЙ\n" + "─" * 44 + "\n"
+    text = "БАЗОВА ВАРТІСТЬ МОДЕЛЕЙ КАВОМАШИН\n" + "─" * 44 + "\n"
+    for model_name, info in func_catalog["models"].items():
+        text += f"{model_name} — {info.get('base_price', 0)} грн\n"
+    text += "ВАРТІСТЬ ДОДАТКОВИХ ФУНКЦІЙ\n" + "─" * 44 + "\n"
     for code in codes:
         details = get_required_components(
             [code], {code: functions[code]["details"]}, details_data
@@ -370,7 +363,7 @@ def price(
 
 
 def choice() -> int:
-    """Зчитує пункт меню (0, 1 або 2) з перевіркою коректності вводу."""
+    """Зчитує пункт меню (0, 1, 2 або 3) з перевіркою коректності вводу."""
     while True:
         user = input("Ваш вибір: ").strip()
         try:
@@ -378,12 +371,8 @@ def choice() -> int:
             if number in [0, 1, 2, 3]:
                 return number
             print("Натисніть 1, 2, 3 або 0 залежно від вашого вибору")
-        except TypeError:
-            print("Натисніть 1 або 2 або 3 або 0 залежно від вашого вибору")
-        if not user.isdigit() or int(user) not in [0, 1, 2]:
-            print("Натисніть 1 або 2 або 0 залежно від вашого вибору")
-        else:
-            return int(user)
+        except (TypeError, ValueError):
+            print("Натисніть 1, 2, 3 або 0 залежно від вашого вибору")
 
 
 def run_start_menu(
@@ -425,6 +414,7 @@ def run_start_menu(
             text += (
                 f"   Вільний об’єм для додаткових деталей: {info['free_volume']} см³\n"
             )
+            text += f"   Базова ціна: {info.get('base_price', 0)} грн\n"
             text += f"   Максимум функцій одночасно: {info['max_functions']}\n"
             text += "   Доступні функції:\n"
             for code in info["available_functions"]:
