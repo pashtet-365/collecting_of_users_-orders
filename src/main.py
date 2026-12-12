@@ -152,7 +152,7 @@ def main() -> None:
                     continue
                 user_want_funcs = alternative
 
-            final_dict = build_final_summary(user_want_funcs, funcs_data, details_data, free_volume, base_price)
+            final_dict = build_final_summary(user_want_funcs, funcs_data, details_data, free_volume)
             print(f"\nЗагальна вартість обраного замовлення: {final_dict['total_price']} грн")
             
             if not (args.model is not None and raw_funcs is not None and args.no_show):
