@@ -16,6 +16,16 @@ from typing import Any
 
 from member_1_input_cnf import get_required_components, load_catalog
 
+# Пояснення, чому пари деталей несумісні (пара відсортована за номером деталі)
+INCOMPATIBILITY_REASONS = {
+    ("D5", "D17"): "обидва займають верхній відсік",
+    ("D11", "D13"): "обидва займають задній відсік",
+    ("D8", "D20"): "обидва займають бічний відсік",
+    ("D11", "D23"): "гарячий нагрівач не дає охолоджувачу тримати лід",
+    ("D6", "D19"): "вібрація кавомолки спотворює зважування",
+    ("D27", "D28"): "над чашкою є місце лише для одного подавального вузла",
+}
+
 
 def explain_failure(
     selected_functions: list[str],
@@ -162,29 +172,49 @@ def choose_alternative_cli(
     details_data: dict[str, dict[str, Any]],
     max_volume: int,
     raw_choice: str | None = None,
-    functions_catalog: dict[str, Any] | None = None #словник функцій шоб назви взяти
+    functions_catalog: dict[str, Any] | None = None,  # словник функцій, щоб взяти назви
+    function_names: dict[str, str] | None = None,
 ) -> list[str]:
     """
     Виводить причини відхилення замовлення, показує допустимі альтернативи
     та повертає обраний користувачем варіант (у циклі повторює запит при помилці вводу).
     Якщо користувач обрав 0 або альтернатив немає — повертає порожній список.
+
+    function_names — словник {код функції: назва}. Якщо не передано, назви
+    беруться з каталогу (`load_catalog`), щоб клієнт бачив не лише F1, F2, ...
     """
-    reasons = {
-        ("D5", "D17"): "обидва займають верхній відсік",
-        ("D11", "D13"): "обидва займають задній відсік",
-        ("D8", "D20"): "обидва займають бічний відсік",
-        ("D11", "D23"): "гарячий нагрівач не дає охолоджувачу тримати лід",
-        ("D6", "D19"): "вібрація кавомолки спотворює зважування",
-        ("D27", "D28"): "над чашкою є місце лише для одного подавального вузла",
-    }
-    
+    if function_names is None and functions_catalog is not None:
+        function_names = {
+            code: data["name"] for code, data in functions_catalog.items()
+        }
+    if function_names is None:
+        try:
+            func_catalog, _ = load_catalog()
+            function_names = {
+                code: data["name"] for code, data in func_catalog["functions"].items()
+            }
+        except (OSError, KeyError, ValueError):
+            function_names = {}
+
+    def func_label(code: str) -> str:
+        name = function_names.get(code)
+        return f"{code} «{name}»" if name else code
+
+    def detail_label(code: str) -> str:
+        name = details_data.get(code, {}).get("name")
+        return f"{code} «{name}»" if name else code
+
     info = explain_failure(selected_functions, functions_data, max_volume, details_data)
 
     print("\nЗАМОВЛЕННЯ НЕМОЖЛИВЕ")
     for func_1, func_2 in info["conflicting_functions"]:
-        print(f"Несумісні функції: {func_1} і {func_2}")
+        print(f"Несумісні функції: {func_label(func_1)} і {func_label(func_2)}")
     for detail_1, detail_2 in info["conflicting_components"]:
-        print(f"Причина: деталі {detail_1} і {detail_2} несумісні")
+        line = f"Причина: деталі {detail_label(detail_1)} і {detail_label(detail_2)} несумісні"
+        reason = INCOMPATIBILITY_REASONS.get((detail_1, detail_2))
+        if reason:
+            line += f" — {reason}"
+        print(line)
     if info["volume_excess"] > 0:
         print(f"Об'єм: {info['total_volume']} / {max_volume} см³, "
               f"перевищення на {info['volume_excess']} см³")
@@ -199,7 +229,7 @@ def choose_alternative_cli(
     print("\nДопустимі альтернативи:")
     for number, alternative in enumerate(alternatives, start=1):
         volume = explain_failure(alternative, functions_data, max_volume, details_data)["total_volume"]
-        print(f"{number}. {' + '.join(alternative)} — {volume} см³")
+        print(f"{number}. {' + '.join(func_label(f) for f in alternative)} — {volume} см³")
     print("0. Скасувати замовлення")
 
     while True:
