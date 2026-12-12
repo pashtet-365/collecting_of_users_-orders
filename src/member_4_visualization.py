@@ -25,7 +25,6 @@ def build_final_summary(
     functions_data: dict[str, list[str]],
     details_data: dict[str, dict[str, Any]],
     max_volume: int,
-    base_price: int = 0
 ) -> dict[str, Any]:
     """
     Формує підсумкову специфікацію замовлення: реалізовані функції, усі встановлені деталі
@@ -82,7 +81,7 @@ def build_final_summary(
         components.append('D' + str(number))
 
     volume = 0
-    price = base_price
+    price = 0
     for detail in components:
         volume += details_data[detail]['volume']
         price += details_data[detail]['price']
@@ -94,8 +93,6 @@ def build_final_summary(
         'remaining_volume': max_volume - volume,
         'total_price': price,
     }
-
-
 
 
 def print_final_summary(
@@ -139,14 +136,13 @@ def print_final_summary(
     print('=' * 50)
 
 
-
-
 def visualize_order_graph(
     final_functions: list[str],
     functions_data: dict[str, list[str]],
     details_data: dict[str, dict[str, Any]],
     save_path: str | None = None,
     show: bool = True,
+    func_catalog: dict[str, Any] | None = None,
 ) -> Any:
     """
     Будує орієнтований граф функцій і деталей (NetworkX) та відображає його (Matplotlib):
@@ -162,6 +158,7 @@ def visualize_order_graph(
         details_data (dict[str, dict[str, Any]]): каталог усіх деталей із `data/details.json`.
         save_path (str | None): шлях для збереження зображення графа (за бажанням).
         show (bool): чи відкривати інтерактивне вікно Matplotlib.
+        func_catalog (dict[str, Any] | None): словник із `data/func.json` для підписів функцій.
 
     Вихідні дані:
         networkx.DiGraph: побудований граф функцій та деталей.
@@ -219,6 +216,8 @@ def visualize_order_graph(
             colors.append('#e0e0e0')
         if node in details_data:
             labels[node] = node + '\n' + details_data[node]['name']
+        elif func_catalog is not None and node in func_catalog:
+            labels[node] = node + '\n' + func_catalog[node]['name']
         else:
             labels[node] = node
 
