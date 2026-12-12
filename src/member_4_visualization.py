@@ -25,6 +25,7 @@ def build_final_summary(
     functions_data: dict[str, list[str]],
     details_data: dict[str, dict[str, Any]],
     max_volume: int,
+    base_price: int = 0,
 ) -> dict[str, Any]:
     """
     Формує підсумкову специфікацію замовлення: реалізовані функції, усі встановлені деталі
@@ -35,6 +36,7 @@ def build_final_summary(
         functions_data (dict[str, list[str]]): словник функцій обраної моделі `{код: [прямі_деталі]}`.
         details_data (dict[str, dict[str, Any]]): каталог деталей із `data/details.json`.
         max_volume (int): вільний об'єм обраної моделі в см³ (3200 / 5600 / 9800).
+        base_price (int): базова ціна обраної моделі (без додаткових деталей).
 
     Вихідні дані:
         dict[str, Any]: словник із ключами:
@@ -54,6 +56,8 @@ def build_final_summary(
     ['D15', 'D16']
     >>> (summary["total_volume"], summary["remaining_volume"], summary["total_price"])
     (150, 5450, 1400)
+    >>> build_final_summary(["F6"], funcs, details, 5600, 10000)["total_price"]
+    11400
     """
     components = []
     for function in final_functions:
@@ -81,7 +85,7 @@ def build_final_summary(
         components.append('D' + str(number))
 
     volume = 0
-    price = 0
+    price = base_price
     for detail in components:
         volume += details_data[detail]['volume']
         price += details_data[detail]['price']
