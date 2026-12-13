@@ -2,11 +2,13 @@
 Головний файл запуску конфігуратора кавомашини (main.py).
 
 Єдина точка входу в програму, яка імпортує функції всіх чотирьох учасників
-та послідовно виконує етапи обробки замовлення.
+та послідовно виконує етапи обробки замовлення, включно з перевіркою
+структури та цілісності JSON-каталогів.
 """
 import argparse
 import json
 import os
+import sys
 
 from member_1_input_cnf import (
     print_available_functions,
@@ -29,6 +31,42 @@ from member_4_visualization import (
 DEFAULT_FUNC_JSON_PATH = "data/func.json"
 DEFAULT_DETAILS_JSON_PATH = "data/details.json"
 DEFAULT_GRAPH_SAVE_PATH = "data/pictures/graph.png"
+
+MODEL_KEYS = {"dimensions", "base_volume", "free_volume", "max_functions", "base_price", "available_functions"}
+FUNCTION_KEYS = {"name", "details"}
+DETAIL_KEYS = {"name", "volume", "price", "requires", "incompatible_with"}
+
+
+def check_databases(func_path: str, details_path: str) -> None:
+    try:
+        with open(func_path, "r", encoding="utf-8") as f:
+            func_data = json.load(f)
+        with open(details_path, "r", encoding="utf-8") as f:
+            details_data = json.load(f)
+
+        if not isinstance(func_data, dict) or not isinstance(details_data, dict):
+            raise ValueError
+        if not {"models", "functions"}.issubset(func_data):
+            raise ValueError
+
+        models = func_data["models"]
+        functions = func_data["functions"]
+        if not models or not functions or not details_data:
+            raise ValueError
+
+        models_iter = models.values() if isinstance(models, dict) else models
+        if any(not isinstance(m, dict) or not MODEL_KEYS.issubset(m) for m in models_iter):
+            raise ValueError
+        if any(not isinstance(fn, dict) or not FUNCTION_KEYS.issubset(fn) for fn in functions.values()):
+            raise ValueError
+        if any(not isinstance(d, dict) or not DETAIL_KEYS.issubset(d) for d in details_data.values()):
+            raise ValueError
+
+    except (OSError, json.JSONDecodeError, AttributeError, TypeError, ValueError):
+        print("Помилка: невалідні бази даних (файл відсутній, порожній або недостатньо ключів).")
+        sys.exit(1)
+
+
 
 def parse_cli_args() -> argparse.Namespace:
     """Налаштовує та зчитує аргументи командного рядка."""
@@ -81,6 +119,7 @@ def parse_cli_args() -> argparse.Namespace:
 def main() -> None:
     """Запускає повний цикл конфігурації кавомашини."""
     args = parse_cli_args()
+    check_databases(args.func_path, args.details_path)
 
     #каталог + вибір моделі
     try:
@@ -152,7 +191,7 @@ def main() -> None:
                     continue
                 user_want_funcs = alternative
 
-            final_dict = build_final_summary(user_want_funcs, funcs_data, details_data, free_volume)
+            final_dict = build_final_summary(user_want_funcs, funcs_data, details_data, free_volume, base_price)
             print(f"\nЗагальна вартість обраного замовлення: {final_dict['total_price']} грн")
             
             if not (args.model is not None and raw_funcs is not None and args.no_show):
