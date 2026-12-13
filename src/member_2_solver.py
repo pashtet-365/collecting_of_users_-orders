@@ -117,17 +117,16 @@ def solve_2sat(cnf_clauses: list[Clause]) -> tuple[bool, dict[str, bool]]:
 
 def check_volume_limit(
     required_components: set[str],
-    details_data: dict[str, dict[str, Any]] | None = None,
-    max_volume: int = 5000,
+    details_data: dict[str, dict[str, Any]],
+    max_volume: int,
 ) -> tuple[bool, int]:
     """
     Перевіряє, чи вкладається сумарний об'єм вибраних деталей у ліміт корпусу кавомашини.
-    Якщо `details_data` не передано явно, завантажує його через `load_catalog()`.
 
     Вхідні дані:
         required_components (set[str]): множина унікальних кодів деталей замовлення.
-        details_data (dict[str, dict[str, Any]] | None): каталог деталей із `data/details.json`.
-        max_volume (int): максимально допустимий об'єм у см³ (5000).
+        details_data (dict[str, dict[str, Any]]): каталог деталей із `data/details.json`.
+        max_volume (int): максимально допустимий об'єм у см³.
 
     Вихідні дані:
         tuple[bool, int]: (True/False чи не перевищено ліміт, сумарний об'єм у см³).
